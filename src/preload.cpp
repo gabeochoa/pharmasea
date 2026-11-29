@@ -1,6 +1,7 @@
 
 #include "preload.h"
 
+#include <chrono>
 #include <istream>
 
 // Extern declaration for the disable-models flag
@@ -360,6 +361,7 @@ struct LoadingProgress {
     IntroRunner runner;
     int total_units = 0;
     int completed = 0;
+    std::chrono::steady_clock::time_point last_draw{};
 
     LoadingProgress(const raylib::Font& font)
         : primary_scene(nullptr),
@@ -370,6 +372,7 @@ struct LoadingProgress {
     void render_initial_frame() {
         if (HEADLESS) return;
         runner.update(raylib::GetFrameTime(), 0.0F);
+        last_draw = std::chrono::steady_clock::now();
     }
 
     void set_total(int total) { total_units = total; }
@@ -384,13 +387,23 @@ struct LoadingProgress {
         if (total_units <= 0) {
             return;
         }
-        float progress =
-            static_cast<float>(completed) / static_cast<float>(total_units);
-        if (!HEADLESS) {
-            float dt = raylib::GetFrameTime();
-            runner.update(dt, progress);
-        }
         completed += 1;
+        if (!HEADLESS) {
+            const auto now = std::chrono::steady_clock::now();
+            const auto since_ms =
+                std::chrono::duration_cast<std::chrono::milliseconds>(
+                    now - last_draw)
+                    .count();
+            // Throttle progress redraws to ~30fps so VSync doesn't stall
+            // loading on every individual asset (~150+ ticks).
+            if (since_ms >= 33) {
+                float progress = static_cast<float>(completed) /
+                                 static_cast<float>(total_units);
+                float dt = raylib::GetFrameTime();
+                runner.update(dt, progress);
+                last_draw = now;
+            }
+        }
     }
 
     void finish() {
@@ -403,10 +416,22 @@ struct LoadingProgress {
 }  // namespace
 
 Preload::Preload() {
+    using Clock = std::chrono::steady_clock;
+    auto ms_since = [](Clock::time_point t0) {
+        return std::chrono::duration_cast<std::chrono::milliseconds>(
+                   Clock::now() - t0)
+            .count();
+    };
+    const auto t_total = Clock::now();
+
+    auto t_phase = Clock::now();
     reload_config();
+    log_info("preload: reload_config took {} ms", ms_since(t_phase));
 
     log_info("preload: show_raylib_intro={}", SHOW_RAYLIB_INTRO);
+    t_phase = Clock::now();
     run_intro_animations(this->font, SHOW_RAYLIB_INTRO);
+    log_info("preload: intro_animations took {} ms", ms_since(t_phase));
 
     LoadingProgress progress(this->font);
 
@@ -464,29 +489,41 @@ Preload::Preload() {
     progress.set_total(total_units);
     progress.render_initial_frame();
 
+    t_phase = Clock::now();
     progress.set_status("Loading shaders");
     load_shaders([&]() { progress.tick(); });
+    log_info("preload: shaders took {} ms", ms_since(t_phase));
 
     // Load assets sequentially (parallel loading caused thread safety issues
     // with raylib)
+    t_phase = Clock::now();
     progress.set_status("Loading textures");
     load_textures([&]() { progress.tick(); });
+    log_info("preload: textures took {} ms", ms_since(t_phase));
 
     if (ENABLE_SOUND) {
+        t_phase = Clock::now();
         ext::init_audio_device();
         progress.set_status("Loading sounds");
         load_sounds([&]() { progress.tick(); });
         progress.set_status("Loading music");
         load_music([&]() { progress.tick(); });
+        log_info("preload: audio took {} ms", ms_since(t_phase));
     }
 
+    t_phase = Clock::now();
     progress.set_status("Loading models");
     load_models([&]() { progress.tick(); });
+    log_info("preload: models took {} ms", ms_since(t_phase));
+
+    t_phase = Clock::now();
     progress.set_status("Loading recipes");
     load_drink_recipes([&]() { progress.tick(); });
+    log_info("preload: recipes took {} ms", ms_since(t_phase));
 
     progress.finish();
     completed_preload_once = true;
+    log_info("preload: TOTAL took {} ms", ms_since(t_total));
 }
 
 void Preload::load_models(const std::function<void()>& tick) {
@@ -564,6 +601,9 @@ void Preload::load_models(const std::function<void()>& tick) {
                 .rotation_angle = modelInfo.rotation_angle,
             });
             // Skip ModelLibrary::get().load() for the actual model data
+            if (tick) {
+                tick();
+            }
             continue;
         }
 
@@ -576,11 +616,20 @@ void Preload::load_models(const std::function<void()>& tick) {
             .position_offset = modelInfo.position_offset,
             .rotation_angle = modelInfo.rotation_angle,
         });
+        const auto t_m = std::chrono::steady_clock::now();
         ModelLibrary::get().load({
             .folder = modelInfo.folder.c_str(),
             .filename = modelInfo.filename.c_str(),
             .libraryname = modelInfo.library_name.c_str(),
         });
+        const auto m_ms =
+            std::chrono::duration_cast<std::chrono::milliseconds>(
+                std::chrono::steady_clock::now() - t_m)
+                .count();
+        if (m_ms >= 50) {
+            log_info("preload: slow model {} ({}) took {} ms",
+                     modelInfo.library_name, modelInfo.filename, m_ms);
+        }
         log_trace("loaded {} as {} ", modelInfo.filename,
                   modelInfo.library_name);
 

@@ -270,8 +270,8 @@ bool draw_transform_with_model(const Transform& transform,
                                const ModelRenderer& renderer, Color color) {
     if (renderer.missing()) return false;
 
-    // If no models were loaded, force ENABLE_MODELS to false
-    if (ModelLibrary::get().size() == 0) {
+    // If no models were loaded (nor registered for lazy load), disable models
+    if (!ModelLibrary::get().has_any()) {
         ENABLE_MODELS = false;
     }
 
@@ -288,7 +288,8 @@ bool draw_transform_with_model(const Transform& transform,
         // Apply lighting shader to model materials (Blinn-Phong/Half-Lambert).
         // NOTE: ModelRenderer::model() returns a copy; we must set the shader
         // on the library-owned model reference to persist.
-        auto& model_ref = ModelLibrary::get().get(renderer.name());
+        auto& model_ref =
+            ModelLibrary::get().get_ref_and_load_if_needed(renderer.name());
 
         const bool lighting_enabled = Settings::get().data.enable_lighting;
 
@@ -1134,7 +1135,8 @@ void render_speech_bubble(const Entity& entity, float) {
     float rotation_angle = 180.f + transform.facing;
 
     if (ENABLE_MODELS) {
-        const auto model = ModelLibrary::get().get(model_name);
+        const auto& model =
+            ModelLibrary::get().get_ref_and_load_if_needed(model_name);
         raylib::DrawModelEx(model, model_position, vec3{0, 1, 0},
                             model_info.rotation_angle + rotation_angle,
                             model_size, WHITE /*base_color*/);

@@ -69,18 +69,37 @@ struct ModelLibrary {
         impl.load(full_filename.c_str(), mli.libraryname);
     }
 
-    // Lazy loading support
+    // Lazy loading support (owns its strings so callers' temporaries can die)
+    struct LazyModelConfig {
+        std::string folder;
+        std::string filename;
+        std::string libraryname;
+    };
+
     void register_lazy_model(const std::string& name, ModelLoadingInfo info) {
-        lazy_model_configs[name] = info;
+        lazy_model_configs[name] = LazyModelConfig{
+            .folder = info.folder ? info.folder : "",
+            .filename = info.filename ? info.filename : "",
+            .libraryname = info.libraryname ? info.libraryname : name,
+        };
     }
     void ensure_loaded(const std::string& name) {
         if (!impl.contains(name)) {
             auto it = lazy_model_configs.find(name);
             if (it != lazy_model_configs.end()) {
                 log_info("Loading lazy model {} on-demand", name);
-                load(it->second);
+                load({
+                    .folder = it->second.folder.c_str(),
+                    .filename = it->second.filename.c_str(),
+                    .libraryname = it->second.libraryname.c_str(),
+                });
             }
         }
+    }
+    [[nodiscard]] raylib::Model& get_ref_and_load_if_needed(
+        const std::string& name) {
+        ensure_loaded(name);
+        return get(name);
     }
     [[nodiscard]] raylib::Model get_and_load_if_needed(
         const std::string& name) {
@@ -88,12 +107,18 @@ struct ModelLibrary {
         return get(name);
     }
 
-    void unload_all() { impl.unload_all(); }
+    void unload_all() {
+        impl.unload_all();
+        gltf_loader::clear_texture_cache();
+    }
     [[nodiscard]] auto size() { return impl.size(); }
+    [[nodiscard]] bool has_any() const {
+        return impl.size() > 0 || !lazy_model_configs.empty();
+    }
 
    private:
     // Storage for lazy-loaded model configurations
-    std::unordered_map<std::string, ModelLoadingInfo> lazy_model_configs;
+    std::unordered_map<std::string, LazyModelConfig> lazy_model_configs;
     struct ModelLibraryImpl : afterhours::Library<raylib::Model> {
         virtual raylib::Model convert_filename_to_object(
             const char*, const char* filename) override {

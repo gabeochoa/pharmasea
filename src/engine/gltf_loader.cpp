@@ -6,11 +6,12 @@
 #include <limits>
 #include <optional>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 #define TINYGLTF_IMPLEMENTATION
 #define TINYGLTF_NO_INCLUDE_JSON
-#define STB_IMAGE_IMPLEMENTATION
+#define TINYGLTF_NO_STB_IMAGE
 #define TINYGLTF_NO_STB_IMAGE_WRITE
 #include <nlohmann/json.hpp>
 
@@ -271,13 +272,21 @@ std::string mime_to_ext(const std::string& mime) {
     return "";
 }
 
+std::unordered_map<std::string, raylib::Texture2D> g_uri_texture_cache;
+
 LoadedTexture load_texture_from_image(const tinygltf::Image& image,
                                       const std::string& base_dir) {
     LoadedTexture result{};
 
-    // External image referenced by URI
+    // External image referenced by URI (cached across models sharing an atlas)
     if (!image.uri.empty()) {
         const std::string path = base_dir + "/" + image.uri;
+        auto it = g_uri_texture_cache.find(path);
+        if (it != g_uri_texture_cache.end()) {
+            result.texture = it->second;
+            result.valid = result.texture.id != 0;
+            return result;
+        }
         raylib::Image img = raylib::LoadImage(path.c_str());
         if (img.data == nullptr) {
             return result;
@@ -285,6 +294,9 @@ LoadedTexture load_texture_from_image(const tinygltf::Image& image,
         result.texture = raylib::LoadTextureFromImage(img);
         raylib::UnloadImage(img);
         result.valid = result.texture.id != 0;
+        if (result.valid) {
+            g_uri_texture_cache.emplace(path, result.texture);
+        }
         return result;
     }
 
@@ -374,11 +386,36 @@ raylib::Color to_color(const std::vector<double>& v) {
 
 namespace gltf_loader {
 
+void clear_texture_cache() {
+    for (auto& [path, tex] : g_uri_texture_cache) {
+        if (tex.id != 0) {
+            raylib::UnloadTexture(tex);
+        }
+    }
+    g_uri_texture_cache.clear();
+}
+
 std::optional<raylib::Model> load_model(const std::string& filename,
                                         std::string& warn_out,
                                         std::string& err_out) {
     tinygltf::Model gltf_model;
     tinygltf::TinyGLTF loader;
+
+    // Bypass tinygltf's stb_image decode (unoptimized in debug builds and
+    // redundant for external URIs): leave external URIs for raylib's cached
+    // LoadImage, and keep embedded GLB bytes for raylib::LoadImageFromMemory.
+    loader.SetImageLoader(
+        [](tinygltf::Image* image, const int, std::string*, std::string*, int,
+           int, const unsigned char* bytes, int size, void*) -> bool {
+            if (!image->uri.empty()) {
+                return true;
+            }
+            if (bytes != nullptr && size > 0) {
+                image->image.assign(bytes, bytes + size);
+            }
+            return true;
+        },
+        nullptr);
 
     const bool is_glb = filename.size() >= 4 && (filename.ends_with(".glb") ||
                                                  filename.ends_with(".GLB"));
