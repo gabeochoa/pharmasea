@@ -51,7 +51,7 @@ NOFLAGS = -Wno-deprecated-volatile -Wno-missing-field-initializers \
 # Using -iquote keeps project headers available for `#include "..."` without
 # letting system headers accidentally resolve to `src/strings.h`.
 INCLUDES = -I$(GNS_INC) -Ivendor/ -iquote src
-LIBS = -L$(GNS_LIBDIR) -lGameNetworkingSockets -Lvendor/ $(RAYLIB_LIB)
+LIBS = -L$(GNS_LIBDIR) -lGameNetworkingSockets -Lvendor/ $(RAYLIB_LIB) -lz
 
 # backward-cpp (Debug only) - cache pkg-config calls
 UNAME_S := $(shell uname -s)

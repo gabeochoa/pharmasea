@@ -72,15 +72,21 @@ struct Server {
     bool has_looped = false;
 #endif
 
-    // Full world snapshot sync. If this is too low it looks "teleporty" on
-    // clients; if it's too high it can become expensive.
-    // Snapshot sync is currently a full-world blob and can be large.
-    // Keep this fairly low-frequency to avoid overwhelming the network stack.
-    float next_map_tick_reset = 1.f / 20;  // 20fps
+    // Full world snapshot sync. Player movement uses its own immediate
+    // PlayerLocation packet, so 10Hz keeps furniture/customers/timers fresh
+    // while halving client-side replace_all_entities() churn. Periodic ticks
+    // omit static Walls (ScopedDynamicOnlySnapshot) and compress with zlib;
+    // unchanged periodic snapshots are skipped with a ~1s keepalive resync.
+    float next_map_tick_reset = 1.f / 10;  // 10Hz (was 20Hz)
     float next_map_tick = 0;
 
-    float next_player_rare_tick_reset = 1.f / 100;  // 100fps
+    // Character model index, ping, and game state change rarely.
+    float next_player_rare_tick_reset = 1.f / 2;  // 2Hz (was 100Hz)
     float next_player_rare_tick = 0;
+
+    std::uint64_t last_sent_wall_hash = 0;
+    std::string last_sent_map_buffer;
+    int unchanged_map_ticks = 0;
 
     explicit Server(int port) {
         log_info("Server constructor called with port: {}", port);

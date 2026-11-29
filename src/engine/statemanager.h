@@ -203,10 +203,12 @@ struct GameState : public StateManager2<game::State> {
                        to == game::State::ModelTest;
             case game::State::ModelTest:
                 return to == game::State::Lobby ||
-                       to == game::State::InGame;
+                       to == game::State::InGame ||
+                       to == game::State::Paused;
             case game::State::LoadSaveRoom:
                 return to == game::State::Lobby ||
-                       to == game::State::InGame;
+                       to == game::State::InGame ||
+                       to == game::State::Paused;
             case game::State::Paused:
                 return false;
         }

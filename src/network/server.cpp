@@ -21,6 +21,7 @@
 #include "../globals.h"  // for HASHED_VERSION
 #include "../save_game/save_game.h"
 #include "../system/core/system_manager.h"
+#include "../serialization/world_snapshot_blob.h"
 #include "serialization.h"
 
 namespace network {
@@ -130,11 +131,31 @@ void Server::shutdown() {
     globals::set_server(nullptr);
 }
 
+static std::uint64_t compute_wall_hash() {
+    std::uint64_t h = 14695981039346656037ull;
+    std::uint64_t count = 0;
+    for (const auto& sp : EntityHelper::get_entities()) {
+        if (!sp || !sp->hasTag(EntityType::Wall)) continue;
+        ++count;
+        h ^= static_cast<std::uint64_t>(sp->id);
+        h *= 1099511628211ull;
+    }
+    h ^= count;
+    h *= 1099511628211ull;
+    return h;
+}
+
 void Server::send_map_state(Channel channel) {
     EntityHelper::cleanup();
+    if (client_id_to_conn.empty()) return;
+
+    const std::uint64_t wall_hash = compute_wall_hash();
+    const bool need_full =
+        (channel == Channel::RELIABLE) || (wall_hash != last_sent_wall_hash);
+    const Channel effective_channel = need_full ? Channel::RELIABLE : channel;
 
     ClientPacket map_packet{
-        .channel = channel,
+        .channel = effective_channel,
         .client_id = SERVER_CLIENT_ID,
         .msg_type = network::ClientPacket::MsgType::Map,
         .msg =
@@ -143,7 +164,31 @@ void Server::send_map_state(Channel channel) {
             },
     };
 
-    send_client_packet_to_all(map_packet);
+    Buffer buffer;
+    if (need_full) {
+        buffer = serialize_to_buffer(map_packet);
+        last_sent_wall_hash = wall_hash;
+        last_sent_map_buffer.clear();
+        unchanged_map_ticks = 0;
+    } else {
+        snapshot_blob::ScopedDynamicOnlySnapshot dynamic_only;
+        buffer = serialize_to_buffer(map_packet);
+        // Skip identical periodic snapshots; keepalive resend every 10 ticks
+        // (~1s at 10Hz) so any client that dropped an unreliable packet
+        // converges.
+        if (buffer == last_sent_map_buffer && unchanged_map_ticks < 10) {
+            ++unchanged_map_ticks;
+            return;
+        }
+        last_sent_map_buffer = buffer;
+        unchanged_map_ticks = 0;
+    }
+
+    for (const auto& kv : client_id_to_conn) {
+        server_p->send_message_to_connection(
+            kv.second, buffer.c_str(), (uint32) buffer.size(),
+            effective_channel);
+    }
 }
 
 void Server::force_send_map_state() { send_map_state(Channel::RELIABLE); }
@@ -200,9 +245,11 @@ void Server::run() {
                 currentTime - previousTime)
                 .count();
 
+#if MEASURE_SERVER_PERF
         size_t ms = std::chrono::duration_cast<std::chrono::milliseconds>(
                         currentTime - previousTime)
                         .count();
+#endif
 
         if (duration >= fixedTimeStep.count()) {
 #ifdef NDEBUG
@@ -235,11 +282,15 @@ void Server::run() {
         avglf /= (has_looped ? last_frames.size() : last_frames_index);
         log_info("avg frame {:2}ms", avglf);
 #endif
-        // 240fps would be 4ms (well like 4.16ms)
-
-        // Sleep to control the frame rate
-        if (ms < 3) {
-            std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        // Sleep until the next fixed tick instead of busy-spinning (which
+        // burned ~64% of a core and starved GNS's ServiceThread).
+        const auto next_tick_time =
+            previousTime +
+            std::chrono::duration_cast<std::chrono::high_resolution_clock::duration>(
+                fixedTimeStep);
+        const auto now_after = std::chrono::high_resolution_clock::now();
+        if (now_after < next_tick_time) {
+            std::this_thread::sleep_until(next_tick_time);
         }
     }
 }
@@ -659,6 +710,14 @@ void Server::process_player_join_packet(
         [&](internal::Client_t& client) {
             return client.client_id != incoming_client.client_id;
         });
+    // Ensure the newly joined client receives a full snapshot (including all
+    // static Walls) reliably on the next sync.
+    last_sent_wall_hash = 0;
+    last_sent_map_buffer.clear();
+    unchanged_map_ticks = 0;
+    if (pharmacy_map && pharmacy_map->was_generated) {
+        force_send_map_state();
+    }
 }
 
 void Server::process_ping_message(const internal::Client_t& incoming_client,

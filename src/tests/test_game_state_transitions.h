@@ -21,6 +21,8 @@ inline void test_game_state_transitions() {
              "InGame should allow Paused");
     VALIDATE(GameState::is_legal_transition(GameStateT::InGame, GameStateT::ModelTest),
              "InGame should allow ModelTest (lobby museum trigger is reachable from InGame)");
+    VALIDATE(GameState::is_legal_transition(GameStateT::ModelTest, GameStateT::Paused),
+             "ModelTest should allow Paused");
     VALIDATE(!GameState::is_legal_transition(GameStateT::InMenu, GameStateT::InGame),
              "InMenu should not jump straight to InGame");
     VALIDATE(!GameState::is_legal_transition(GameStateT::InMenu, GameStateT::ModelTest),

@@ -1,10 +1,14 @@
 #include "world_snapshot_blob.h"
 
+#include <zlib.h>
+
 #include <bitset>
+#include <cstring>
 
 #include "../components/all_components.h"
 #include "../engine/log.h"
 #include "../entities/entity_helper.h"
+#include "../entities/entity_type.h"
 #include "../zpp_bits_include.h"
 
 namespace snapshot_blob {
@@ -64,6 +68,52 @@ static const auto& component_serdes() {
 
 constexpr std::uint32_t kEntitySnapshotVersion = 4;
 constexpr std::uint32_t kWorldSnapshotVersion = 4;
+// v5 omits static EntityType::Wall entities; client preserves existing walls.
+constexpr std::uint32_t kWorldSnapshotDynamicVersion = 5;
+
+constexpr char kZlibMagic[4] = {'Z', 'L', 'B', '1'};
+thread_local bool g_dynamic_only_snapshot = false;
+
+std::string compress_if_smaller(const std::string& raw) {
+    if (raw.size() < 64) return raw;
+    const uLong src_len = static_cast<uLong>(raw.size());
+    uLong dst_len = compressBound(src_len);
+    std::string out;
+    out.resize(8 + static_cast<size_t>(dst_len));
+    std::memcpy(out.data(), kZlibMagic, 4);
+    const std::uint32_t raw_size = static_cast<std::uint32_t>(raw.size());
+    std::memcpy(out.data() + 4, &raw_size, 4);
+    const int rc = compress2(
+        reinterpret_cast<Bytef*>(out.data() + 8), &dst_len,
+        reinterpret_cast<const Bytef*>(raw.data()), src_len, Z_BEST_SPEED);
+    if (rc != Z_OK || 8 + static_cast<size_t>(dst_len) >= raw.size()) {
+        return raw;
+    }
+    out.resize(8 + static_cast<size_t>(dst_len));
+    return out;
+}
+
+bool decompress_if_needed(const std::string& blob, std::string& out_raw) {
+    if (blob.size() < 8 || std::memcmp(blob.data(), kZlibMagic, 4) != 0) {
+        return false;  // Not compressed; caller uses `blob` directly.
+    }
+    std::uint32_t raw_size = 0;
+    std::memcpy(&raw_size, blob.data() + 4, 4);
+    if (raw_size == 0 || raw_size > MaxWorldSnapshotBytes) {
+        out_raw.clear();
+        return true;  // Signals corrupt compressed header.
+    }
+    out_raw.resize(raw_size);
+    uLong dst_len = raw_size;
+    const int rc = uncompress(
+        reinterpret_cast<Bytef*>(out_raw.data()), &dst_len,
+        reinterpret_cast<const Bytef*>(blob.data() + 8),
+        static_cast<uLong>(blob.size() - 8));
+    if (rc != Z_OK || dst_len != raw_size) {
+        out_raw.clear();
+    }
+    return true;
+}
 
 constexpr size_t kSnapshotComponentCount =
     std::tuple_size_v<snapshot_blob::ComponentTypes>;
@@ -223,13 +273,24 @@ bool decode_into_entity(afterhours::Entity& entity, const std::string& blob) {
     return zpp::bits::success(read_entity(in, entity));
 }
 
+ScopedDynamicOnlySnapshot::ScopedDynamicOnlySnapshot()
+    : prev(g_dynamic_only_snapshot) {
+    g_dynamic_only_snapshot = true;
+}
+
+ScopedDynamicOnlySnapshot::~ScopedDynamicOnlySnapshot() {
+    g_dynamic_only_snapshot = prev;
+}
+
 std::string encode_current_world() {
     thread_local size_t last_reserve = 0;
     Buffer buffer;
     if (last_reserve > 0) buffer.reserve(last_reserve);
     OutArchive out{buffer};
 
-    uint32_t version = kWorldSnapshotVersion;
+    const bool skip_walls = g_dynamic_only_snapshot;
+    const uint32_t version =
+        skip_walls ? kWorldSnapshotDynamicVersion : kWorldSnapshotVersion;
     if (auto result = out(  //
             version         //
         );
@@ -239,8 +300,11 @@ std::string encode_current_world() {
 
     const auto& ents = EntityHelper::get_entities();
     uint32_t count = 0;
-    for (const auto& sp : ents)
-        if (sp) ++count;
+    for (const auto& sp : ents) {
+        if (!sp) continue;
+        if (skip_walls && sp->hasTag(EntityType::Wall)) continue;
+        ++count;
+    }
     if (auto result = out(  //
             count           //
         );
@@ -250,17 +314,25 @@ std::string encode_current_world() {
 
     for (const auto& sp : ents) {
         if (!sp) continue;
+        if (skip_walls && sp->hasTag(EntityType::Wall)) continue;
         if (auto result = write_entity(out, *sp); zpp::bits::failure(result)) {
             return {};
         }
     }
 
     last_reserve = buffer.size();
-    return buffer;
+    return compress_if_smaller(buffer);
 }
 
 bool decode_into_current_world(const std::string& blob) {
-    InArchive in{blob};
+    std::string decompressed;
+    const bool was_compressed = decompress_if_needed(blob, decompressed);
+    if (was_compressed && decompressed.empty()) {
+        return false;
+    }
+    const std::string& payload = was_compressed ? decompressed : blob;
+
+    InArchive in{payload};
 
     uint32_t version = 0;
     if (auto result = in(  //
@@ -269,7 +341,8 @@ bool decode_into_current_world(const std::string& blob) {
         zpp::bits::failure(result)) {
         return false;
     }
-    if (version != kWorldSnapshotVersion) return false;
+    const bool is_dynamic_only = (version == kWorldSnapshotDynamicVersion);
+    if (version != kWorldSnapshotVersion && !is_dynamic_only) return false;
 
     uint32_t num_entities = 0;
     if (auto result = in(  //
@@ -285,6 +358,17 @@ bool decode_into_current_world(const std::string& blob) {
         std::shared_ptr<afterhours::Entity> sp(new afterhours::Entity());
         if (zpp::bits::failure(read_entity(in, *sp))) return false;
         new_entities.push_back(std::move(sp));
+    }
+
+    if (is_dynamic_only) {
+        // Preserve static Wall entities already on the client.
+        const auto& current = EntityHelper::get_entities();
+        new_entities.reserve(new_entities.size() + current.size());
+        for (const auto& sp : current) {
+            if (sp && sp->hasTag(EntityType::Wall)) {
+                new_entities.push_back(sp);
+            }
+        }
     }
 
     EntityHelper::get_current_collection().replace_all_entities(

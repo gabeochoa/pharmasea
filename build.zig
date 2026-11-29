@@ -104,6 +104,7 @@ pub fn build(b: *std.Build) void {
         // System raylib via pkg-config (what the makefile links). The vendored
         // vendor/raylib headers are 4.6-dev and must not shadow the 5.5 ones.
         mod.linkSystemLibrary("raylib", .{ .use_pkg_config = .yes });
+        mod.linkSystemLibrary("z", .{});
         mod.addLibraryPath(b.path("vendor"));
         mod.linkSystemLibrary("GameNetworkingSockets", .{});
         mod.addRPathSpecial("$ORIGIN/../../vendor");
