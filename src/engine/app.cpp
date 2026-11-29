@@ -11,6 +11,7 @@
 #include "raylib.h"
 //
 
+#include "afterhours/src/plugins/present.h"
 #include "afterhours/src/plugins/screen_transition.h"
 
 #include "../globals.h"
@@ -36,15 +37,8 @@ extern bool MCP_ENABLED;
 
 namespace {
 
-// AH-13: one screen transition, driven by the pause edge. The
-// transition snapshots the previous frame's mainRT and draws over
-// the incoming frame; it is skipped headless and under E2E (where
-// screenshots must be deterministic). present_render_texture /
-// resize_render_target are NOT used: pharmasea owns its own mainRT
-// and never initialises the afterhours graphics backend in windowed
-// mode, so graphics::get_render_texture() has no texture to present
-// or resize there. Wiring those would mean moving mainRT onto the
-// backend texture; recorded as the follow-up in the todo.
+// AH-13: pause-edge screen transition over the backend render texture.
+// Skipped headless and under E2E so screenshots stay deterministic.
 afterhours::ScreenTransition screen_transition;
 bool screen_transition_pending = false;
 bool last_paused_state = false;
@@ -169,17 +163,6 @@ App& App::get() {
     return instance;
 }
 
-void App::start_post_processing() {
-    if (!Settings::get().data.enable_postprocessing) return;
-    auto post_processing_shader = ShaderLibrary::get().get("post_processing");
-    raylib::BeginShaderMode(post_processing_shader);
-}
-
-void App::end_post_processing() {
-    if (!Settings::get().data.enable_postprocessing) return;
-    raylib::EndShaderMode();
-}
-
 App::App(const AppSettings& settings) {
     // This goes above Init since that loves to spew errors
     afterhours::graphics::set_trace_log_level(settings.logLevel);
@@ -188,28 +171,31 @@ App::App(const AppSettings& settings) {
     height = settings.height;
     use_headless = settings.headless;
 
-    if (use_headless) {
-        // No window at all (upstream headless GL backend); drawing
-        // goes to the backend's render texture, read via mainRT.
-        afterhours::graphics::Config cfg;
-        cfg.display = afterhours::graphics::DisplayMode::Headless;
-        cfg.width = width;
-        cfg.height = height;
-        cfg.target_fps = settings.fps;
-        cfg.title = settings.title;
-        if (headless_backend.init(cfg)) {
-            mainRT = headless_backend.get_render_texture();
-        } else {
-            log_warn("headless backend failed, falling back to window");
-            use_headless = false;
-        }
+    // AH-13: both headless and windowed modes initialize through the
+    // upstream graphics backend so graphics::get_render_texture(),
+    // resize_render_target(), and present_render_texture() all operate
+    // on one render texture.
+    afterhours::graphics::Config cfg;
+    cfg.display = use_headless ? afterhours::graphics::DisplayMode::Headless
+                               : afterhours::graphics::DisplayMode::Windowed;
+    cfg.width = width;
+    cfg.height = height;
+    cfg.target_fps = settings.fps;
+    cfg.title = settings.title;
+    cfg.enable_msaa = false;
+    cfg.audio = false;
+    cfg.hidpi = false;
+
+    graphics_initialized = afterhours::graphics::init(cfg);
+    if (!graphics_initialized && use_headless) {
+        log_warn("headless backend failed, falling back to window");
+        use_headless = false;
+        cfg.display = afterhours::graphics::DisplayMode::Windowed;
+        graphics_initialized = afterhours::graphics::init(cfg);
     }
 
     if (!use_headless) {
-        raylib::SetTargetFPS(settings.fps);
-        raylib::InitWindow(width, height, settings.title);
         afterhours::gestures::install_pinch_monitor();
-        mainRT = raylib::LoadRenderTexture(width, height);
     }
 
     KeyMap::create();
@@ -223,13 +209,14 @@ void App::loadLayers(const std::vector<Layer*>& layers) {
 }
 
 App::~App() {
-    screen_transition.shutdown();
-    if (use_headless) {
-        headless_backend.shutdown();
-    } else {
-        UnloadRenderTexture(mainRT);
+    // Shutdown runs at the end of App::run() while function-local
+    // statics (graphics::raylib_backend::storage()) are still alive.
+    // Guard here in case App was constructed without calling run().
+    if (graphics_initialized) {
+        screen_transition.shutdown();
+        afterhours::graphics::shutdown();
+        graphics_initialized = false;
     }
-    // TODO do we need to / can we remove mainRT from globals
 }
 
 void App::close() { running = false; }
@@ -299,7 +286,11 @@ void App::run() {
 #endif
 
     simulated_input::stop();
-    if (!use_headless) raylib::CloseWindow();
+    if (graphics_initialized) {
+        screen_transition.shutdown();
+        afterhours::graphics::shutdown();
+        graphics_initialized = false;
+    }
 }
 
 void App::update(float dt) {
@@ -321,8 +312,7 @@ void App::update(float dt) {
             __WIN_W = width;
             __WIN_H = height;
 
-            UnloadRenderTexture(mainRT);
-            mainRT = raylib::LoadRenderTexture(width, height);
+            afterhours::graphics::resize_render_target(width, height);
         }
     }
 
@@ -370,7 +360,7 @@ void App::draw(float dt) {
     if (screen_transition_pending && !use_headless && !E2E_ENABLED) {
         screen_transition_pending = false;
         screen_transition.init(width, height);
-        screen_transition.begin(mainRT.texture);
+        screen_transition.begin(get_main_texture());
     }
 
     draw_all_to_texture(dt);
@@ -393,30 +383,31 @@ void App::draw(float dt) {
 void App::draw_all_to_texture(float dt) {
     TRACY_ZONE_SCOPED;
 
-    raylib::BeginTextureMode(mainRT);
+    afterhours::graphics::begin_frame();
     for (Layer* layer : layerstack) {
         if (layer) layer->onDraw(dt);
     }
-    raylib::EndTextureMode();
+    afterhours::graphics::end_frame();
 }
 
 void App::render_to_screen() {
     TRACY_ZONE_SCOPED;
     if (use_headless) return;
 
+    raylib::Shader* post_shader = nullptr;
+    if (Settings::get().data.enable_postprocessing) {
+        post_shader = &ShaderLibrary::get().get("post_processing");
+    }
+    const Rectangle dest = afterhours::letterbox_dest();
+
     raylib::BeginDrawing();
     {
-        App::start_post_processing();
-        {
-            DrawTextureRec(mainRT.texture, {0, 0, width * 1.f, -height * 1.f},
-                           {0, 0}, WHITE);
-        }
-        App::end_post_processing();
+        afterhours::graphics::clear_background(raylib::BLACK);
+        afterhours::present_render_texture(dest, post_shader);
         // AH-13: overlay the transition over the presented frame, in
-        // the same full-window dest the blit above uses.
+        // the same letterboxed dest present_render_texture blits into.
         if (screen_transition.active()) {
-            screen_transition.draw(
-                Rectangle{0.f, 0.f, (float) width, (float) height});
+            screen_transition.draw(dest);
             screen_transition.tick(raylib::GetFrameTime());
         }
     }

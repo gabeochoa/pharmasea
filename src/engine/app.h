@@ -4,8 +4,8 @@
 #include <array>
 #include <optional>
 
-#include "../../vendor/afterhours/src/backends/raylib/headless.h"
-#include "../../vendor/afterhours/src/frame_rate_stats.h"
+#include "afterhours/src/frame_rate_stats.h"
+#include "afterhours/src/graphics.h"
 #include "files.h"
 #include "layer.h"
 #include "singleton.h"
@@ -53,12 +53,9 @@ struct App {
     std::array<Layer*, 32> layerstack;
     int max_layer = -1;
 
-    // TODO create a render texture library?
-    raylib::RenderTexture2D mainRT;
-
    public:
     [[nodiscard]] raylib::Texture2D get_main_texture() const {
-        return mainRT.texture;
+        return afterhours::graphics::get_render_texture().texture;
     }
 
    private:
@@ -71,7 +68,7 @@ struct App {
     int frame_time_count = 0;
     int frame_time_next = 0;
     bool use_headless = false;
-    afterhours::graphics::RaylibHeadless headless_backend;
+    bool graphics_initialized = false;
 
     // Track last known resolution to detect changes
     afterhours::window_manager::Resolution last_resolution = {0, 0};
@@ -85,12 +82,4 @@ struct App {
 
     void draw_all_to_texture(float dt);
     void render_to_screen();
-
-    static void start_post_processing();
-    static void end_post_processing();
-
-    /*
-    static void start_remove_invisible();
-    static void end_remove_invisible();
-    */
 };
