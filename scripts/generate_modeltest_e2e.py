@@ -95,49 +95,29 @@ def main():
         "wait 2",
         "dump_modeltest",
         f"wait_until 10 expect_modeltest == {len(items)}",
-        "wait 1",
+        "wait 0.5",
         "screenshot modeltest_000_overview",
+        "# Enable no-clip (=) so the tour glides cleanly through 1-tile",
+        "# corridors without colliding with furniture.",
+        "key EQUAL",
+        "wait 0.2",
         "",
     ]
 
-    # Snake through rows. Gap columns (one tile past either end of a
-    # row) are used to change rows without pushing through furniture;
-    # each row's exit gap is the next row's entry gap.
-    direction = -1  # first row: enter from the east gap, walk west
-    prev_exit_gap = None
+    # Snake through rows. With no-clip enabled we walk directly along
+    # each row at z + 1.5 (south of the exhibit so the player doesn't
+    # occlude it, camera looking north).
+    direction = -1
     for row_z in row_zs:
         row = rows[row_z]
-        corridor_z = row_z + 1
-        xs = [x for _, x, _ in row]
-        if direction == -1:
-            entry_gap, exit_gap = max(xs) + 1, min(xs) - 1
-            ordered = sorted(row, key=lambda t: -t[1])
-        else:
-            entry_gap, exit_gap = min(xs) - 1, max(xs) + 1
-            ordered = sorted(row, key=lambda t: t[1])
+        corridor_z = row_z + 1.5
+        ordered = sorted(row, key=lambda t: (-t[1] if direction == -1 else t[1]))
         lines.append(f"# Row z={row_z:g} ({len(row)} exhibits)")
-        if prev_exit_gap is None:
-            lines.append(
-                f"wait_until 30 walk_to {entry_gap:g} {corridor_z:g} 30 1.0")
-        else:
-            # Travel north along the previous row's exit-gap column,
-            # then along the new corridor to this row's entry gap
-            # (rows have different widths, so the gaps may differ).
-            lines.append(
-                f"wait_until 30 walk_to {prev_exit_gap:g} {corridor_z:g} "
-                "30 1.0")
-            if entry_gap != prev_exit_gap:
-                lines.append(
-                    f"wait_until 30 walk_to {entry_gap:g} {corridor_z:g} "
-                    "30 1.0")
-        for i, (name, x, z) in enumerate(ordered, 1):
+        for name, x, z in ordered:
             idx = items.index((name, x, z)) + 1
-            lines.append(f"wait_until 30 walk_to {x:g} {corridor_z:g} 30 1.0")
-            lines.append("wait 1")
+            lines.append(f"wait_until 15 walk_to {x:g} {corridor_z:g}")
+            lines.append("wait 0.2")
             lines.append(f"screenshot modeltest_{idx:03d}_{name}")
-        lines.append(
-            f"wait_until 30 walk_to {exit_gap:g} {corridor_z:g} 30 1.0")
-        prev_exit_gap = exit_gap
         direction *= -1
         lines.append("")
 

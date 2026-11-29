@@ -12,239 +12,222 @@ wait_until 60 expect_game_state ModelTest
 wait 2
 dump_modeltest
 wait_until 10 expect_modeltest == 64
-wait 1
+wait 0.5
 screenshot modeltest_000_overview
+# Enable no-clip (=) so the tour glides cleanly through 1-tile
+# corridors without colliding with furniture.
+key EQUAL
+wait 0.2
 
 # Row z=-35 (8 exhibits)
-wait_until 30 walk_to 120 -34 30 1.0
-wait_until 30 walk_to 119 -34 30 1.0
-wait 1
+wait_until 15 walk_to 119 -33.5
+wait 0.2
 screenshot modeltest_008_cupboard
-wait_until 30 walk_to 117 -34 30 1.0
-wait 1
+wait_until 15 walk_to 117 -33.5
+wait 0.2
 screenshot modeltest_007_soda_machine
-wait_until 30 walk_to 115 -34 30 1.0
-wait 1
+wait_until 15 walk_to 115 -33.5
+wait 0.2
 screenshot modeltest_006_blender
-wait_until 30 walk_to 113 -34 30 1.0
-wait 1
+wait_until 15 walk_to 113 -33.5
+wait 0.2
 screenshot modeltest_005_register
-wait_until 30 walk_to 111 -34 30 1.0
-wait 1
+wait_until 15 walk_to 111 -33.5
+wait 0.2
 screenshot modeltest_004_grabber
-wait_until 30 walk_to 109 -34 30 1.0
-wait 1
+wait_until 15 walk_to 109 -33.5
+wait 0.2
 screenshot modeltest_003_conveyer
-wait_until 30 walk_to 107 -34 30 1.0
-wait 1
+wait_until 15 walk_to 107 -33.5
+wait 0.2
 screenshot modeltest_002_table
-wait_until 30 walk_to 105 -34 30 1.0
-wait 1
+wait_until 15 walk_to 105 -33.5
+wait 0.2
 screenshot modeltest_001_cupboard
-wait_until 30 walk_to 104 -34 30 1.0
 
 # Row z=-37 (8 exhibits)
-wait_until 30 walk_to 104 -36 30 1.0
-wait_until 30 walk_to 105 -36 30 1.0
-wait 1
+wait_until 15 walk_to 105 -35.5
+wait 0.2
 screenshot modeltest_009_squirter
-wait_until 30 walk_to 107 -36 30 1.0
-wait 1
+wait_until 15 walk_to 107 -35.5
+wait 0.2
 screenshot modeltest_010_filtered_grabber
-wait_until 30 walk_to 109 -36 30 1.0
-wait 1
+wait_until 15 walk_to 109 -35.5
+wait 0.2
 screenshot modeltest_011_pnumatic_pipe
-wait_until 30 walk_to 111 -36 30 1.0
-wait 1
+wait_until 15 walk_to 111 -35.5
+wait 0.2
 screenshot modeltest_012_mop_holder
-wait_until 30 walk_to 113 -36 30 1.0
-wait 1
+wait_until 15 walk_to 113 -35.5
+wait 0.2
 screenshot modeltest_013_mop_buddy_holder
-wait_until 30 walk_to 115 -36 30 1.0
-wait 1
+wait_until 15 walk_to 115 -35.5
+wait 0.2
 screenshot modeltest_014_simple_syrup_holder
-wait_until 30 walk_to 117 -36 30 1.0
-wait 1
+wait_until 15 walk_to 117 -35.5
+wait 0.2
 screenshot modeltest_015_ice_machine
-wait_until 30 walk_to 119 -36 30 1.0
-wait 1
+wait_until 15 walk_to 119 -35.5
+wait 0.2
 screenshot modeltest_016_face
-wait_until 30 walk_to 120 -36 30 1.0
 
 # Row z=-39 (8 exhibits)
-wait_until 30 walk_to 120 -38 30 1.0
-wait_until 30 walk_to 119 -38 30 1.0
-wait 1
+wait_until 15 walk_to 119 -37.5
+wait 0.2
 screenshot modeltest_024_vomit
-wait_until 30 walk_to 117 -38 30 1.0
-wait 1
+wait_until 15 walk_to 117 -37.5
+wait 0.2
 screenshot modeltest_023_guitar
-wait_until 30 walk_to 115 -38 30 1.0
-wait 1
+wait_until 15 walk_to 115 -37.5
+wait 0.2
 screenshot modeltest_022_toilet
-wait_until 30 walk_to 113 -38 30 1.0
-wait 1
+wait_until 15 walk_to 113 -37.5
+wait 0.2
 screenshot modeltest_021_champagne_holder
-wait_until 30 walk_to 111 -38 30 1.0
-wait 1
+wait_until 15 walk_to 111 -37.5
+wait 0.2
 screenshot modeltest_020_alcohol_cabinet
-wait_until 30 walk_to 109 -38 30 1.0
-wait 1
+wait_until 15 walk_to 109 -37.5
+wait 0.2
 screenshot modeltest_019_draft_tap
-wait_until 30 walk_to 107 -38 30 1.0
-wait 1
+wait_until 15 walk_to 107 -37.5
+wait 0.2
 screenshot modeltest_018_fast_forward
-wait_until 30 walk_to 105 -38 30 1.0
-wait 1
+wait_until 15 walk_to 105 -37.5
+wait 0.2
 screenshot modeltest_017_trash
-wait_until 30 walk_to 104 -38 30 1.0
 
 # Row z=-41 (3 exhibits)
-wait_until 30 walk_to 104 -40 30 1.0
-wait_until 30 walk_to 105 -40 30 1.0
-wait 1
+wait_until 15 walk_to 105 -39.5
+wait 0.2
 screenshot modeltest_025_jukebox
-wait_until 30 walk_to 107 -40 30 1.0
-wait 1
+wait_until 15 walk_to 107 -39.5
+wait 0.2
 screenshot modeltest_026_hand_truck
-wait_until 30 walk_to 109 -40 30 1.0
-wait 1
+wait_until 15 walk_to 109 -39.5
+wait 0.2
 screenshot modeltest_027_soda_fountain
-wait_until 30 walk_to 110 -40 30 1.0
 
 # Row z=-45 (7 exhibits)
-wait_until 30 walk_to 110 -44 30 1.0
-wait_until 30 walk_to 118 -44 30 1.0
-wait_until 30 walk_to 117 -44 30 1.0
-wait 1
+wait_until 15 walk_to 117 -43.5
+wait 0.2
 screenshot modeltest_034_single_alcohol_bitters
-wait_until 30 walk_to 115 -44 30 1.0
-wait 1
+wait_until 15 walk_to 115 -43.5
+wait 0.2
 screenshot modeltest_033_single_alcohol_triple_sec
-wait_until 30 walk_to 113 -44 30 1.0
-wait 1
+wait_until 15 walk_to 113 -43.5
+wait 0.2
 screenshot modeltest_032_single_alcohol_gin
-wait_until 30 walk_to 111 -44 30 1.0
-wait 1
+wait_until 15 walk_to 111 -43.5
+wait 0.2
 screenshot modeltest_031_single_alcohol_whiskey
-wait_until 30 walk_to 109 -44 30 1.0
-wait 1
+wait_until 15 walk_to 109 -43.5
+wait 0.2
 screenshot modeltest_030_single_alcohol_vodka
-wait_until 30 walk_to 107 -44 30 1.0
-wait 1
+wait_until 15 walk_to 107 -43.5
+wait 0.2
 screenshot modeltest_029_single_alcohol_tequila
-wait_until 30 walk_to 105 -44 30 1.0
-wait 1
+wait_until 15 walk_to 105 -43.5
+wait 0.2
 screenshot modeltest_028_single_alcohol_rum
-wait_until 30 walk_to 104 -44 30 1.0
 
 # Row z=-49 (6 exhibits)
-wait_until 30 walk_to 104 -48 30 1.0
-wait_until 30 walk_to 105 -48 30 1.0
-wait 1
+wait_until 15 walk_to 105 -47.5
+wait 0.2
 screenshot modeltest_035_fruit_basket_lemon
-wait_until 30 walk_to 107 -48 30 1.0
-wait 1
+wait_until 15 walk_to 107 -47.5
+wait 0.2
 screenshot modeltest_036_fruit_basket_lime
-wait_until 30 walk_to 109 -48 30 1.0
-wait 1
+wait_until 15 walk_to 109 -47.5
+wait 0.2
 screenshot modeltest_037_fruit_basket_cranberries
-wait_until 30 walk_to 111 -48 30 1.0
-wait 1
+wait_until 15 walk_to 111 -47.5
+wait 0.2
 screenshot modeltest_038_fruit_basket_coconut
-wait_until 30 walk_to 113 -48 30 1.0
-wait 1
+wait_until 15 walk_to 113 -47.5
+wait 0.2
 screenshot modeltest_039_fruit_basket_orange
-wait_until 30 walk_to 115 -48 30 1.0
-wait 1
+wait_until 15 walk_to 115 -47.5
+wait 0.2
 screenshot modeltest_040_fruit_basket_pineapple
-wait_until 30 walk_to 116 -48 30 1.0
 
 # Row z=-51 (6 exhibits)
-wait_until 30 walk_to 116 -50 30 1.0
-wait_until 30 walk_to 115 -50 30 1.0
-wait 1
+wait_until 15 walk_to 115 -49.5
+wait 0.2
 screenshot modeltest_046_table_blender_pina_juice
-wait_until 30 walk_to 113 -50 30 1.0
-wait 1
+wait_until 15 walk_to 113 -49.5
+wait 0.2
 screenshot modeltest_045_table_blender_orange_juice
-wait_until 30 walk_to 111 -50 30 1.0
-wait 1
+wait_until 15 walk_to 111 -49.5
+wait 0.2
 screenshot modeltest_044_table_blender_coconut_cream
-wait_until 30 walk_to 109 -50 30 1.0
-wait 1
+wait_until 15 walk_to 109 -49.5
+wait 0.2
 screenshot modeltest_043_table_blender_cranberry_juice
-wait_until 30 walk_to 107 -50 30 1.0
-wait 1
+wait_until 15 walk_to 107 -49.5
+wait 0.2
 screenshot modeltest_042_table_blender_lime_juice
-wait_until 30 walk_to 105 -50 30 1.0
-wait 1
+wait_until 15 walk_to 105 -49.5
+wait 0.2
 screenshot modeltest_041_table_blender_lemon_juice
-wait_until 30 walk_to 104 -50 30 1.0
 
 # Row z=-55 (8 exhibits)
-wait_until 30 walk_to 104 -54 30 1.0
-wait_until 30 walk_to 105 -54 30 1.0
-wait 1
+wait_until 15 walk_to 105 -53.5
+wait 0.2
 screenshot modeltest_047_table_coke
-wait_until 30 walk_to 107 -54 30 1.0
-wait 1
+wait_until 15 walk_to 107 -53.5
+wait 0.2
 screenshot modeltest_048_table_beer
-wait_until 30 walk_to 109 -54 30 1.0
-wait 1
+wait_until 15 walk_to 109 -53.5
+wait 0.2
 screenshot modeltest_049_table_beer_pitcher
-wait_until 30 walk_to 111 -54 30 1.0
-wait 1
+wait_until 15 walk_to 111 -53.5
+wait 0.2
 screenshot modeltest_050_table_champagne
-wait_until 30 walk_to 113 -54 30 1.0
-wait 1
+wait_until 15 walk_to 113 -53.5
+wait 0.2
 screenshot modeltest_051_table_rum_and_coke
-wait_until 30 walk_to 115 -54 30 1.0
-wait 1
+wait_until 15 walk_to 115 -53.5
+wait 0.2
 screenshot modeltest_052_table_margarita
-wait_until 30 walk_to 117 -54 30 1.0
-wait 1
+wait_until 15 walk_to 117 -53.5
+wait 0.2
 screenshot modeltest_053_table_daiquiri
-wait_until 30 walk_to 119 -54 30 1.0
-wait 1
+wait_until 15 walk_to 119 -53.5
+wait 0.2
 screenshot modeltest_054_table_gin_and_tonic
-wait_until 30 walk_to 120 -54 30 1.0
 
 # Row z=-57 (8 exhibits)
-wait_until 30 walk_to 120 -56 30 1.0
-wait_until 30 walk_to 119 -56 30 1.0
-wait 1
+wait_until 15 walk_to 119 -55.5
+wait 0.2
 screenshot modeltest_062_table_moscow_mule
-wait_until 30 walk_to 117 -56 30 1.0
-wait 1
+wait_until 15 walk_to 117 -55.5
+wait 0.2
 screenshot modeltest_061_table_screwdriver
-wait_until 30 walk_to 115 -56 30 1.0
-wait 1
+wait_until 15 walk_to 115 -55.5
+wait 0.2
 screenshot modeltest_060_table_pina_colada
-wait_until 30 walk_to 113 -56 30 1.0
-wait 1
+wait_until 15 walk_to 113 -55.5
+wait 0.2
 screenshot modeltest_059_table_mojito
-wait_until 30 walk_to 111 -56 30 1.0
-wait 1
+wait_until 15 walk_to 111 -55.5
+wait 0.2
 screenshot modeltest_058_table_cosmo
-wait_until 30 walk_to 109 -56 30 1.0
-wait 1
+wait_until 15 walk_to 109 -55.5
+wait 0.2
 screenshot modeltest_057_table_old_fashioned
-wait_until 30 walk_to 107 -56 30 1.0
-wait 1
+wait_until 15 walk_to 107 -55.5
+wait 0.2
 screenshot modeltest_056_table_vodka_tonic
-wait_until 30 walk_to 105 -56 30 1.0
-wait 1
+wait_until 15 walk_to 105 -55.5
+wait 0.2
 screenshot modeltest_055_table_whiskey_sour
-wait_until 30 walk_to 104 -56 30 1.0
 
 # Row z=-59 (2 exhibits)
-wait_until 30 walk_to 104 -58 30 1.0
-wait_until 30 walk_to 105 -58 30 1.0
-wait 1
+wait_until 15 walk_to 105 -57.5
+wait 0.2
 screenshot modeltest_063_table_long_island
-wait_until 30 walk_to 107 -58 30 1.0
-wait 1
+wait_until 15 walk_to 107 -57.5
+wait 0.2
 screenshot modeltest_064_table_mai_tai
-wait_until 30 walk_to 108 -58 30 1.0
 

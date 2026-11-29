@@ -218,11 +218,13 @@ EvalResult eval_expect(testing::PendingE2ECommand& cmd) {
                                              MODEL_TEST_BUILDING.max());
         for (Entity& e : ents) {
             // Face has no CanHoldItem; FastForward removes its
-            // CanHoldItem in make_fast_forward().
+            // CanHoldItem in make_fast_forward(); HandTruck has
+            // CanHoldFurniture instead of CanHoldItem.
             if (!e.is_missing<CanHoldItem>() ||
                 e.hasTag(EntityType::Face) ||
                 e.hasTag(EntityType::Vomit) ||
-                e.hasTag(EntityType::FastForward))
+                e.hasTag(EntityType::FastForward) ||
+                e.hasTag(EntityType::HandTruck))
                 actual++;
         }
         if (apply_op(op, actual, expected)) return passed();

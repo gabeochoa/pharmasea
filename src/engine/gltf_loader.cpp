@@ -272,7 +272,13 @@ std::string mime_to_ext(const std::string& mime) {
     return "";
 }
 
-std::unordered_map<std::string, raylib::Texture2D> g_uri_texture_cache;
+// Heap-allocated so it outlives static destruction order when
+// Preload::~Preload() calls ModelLibrary::unload_all() during exit().
+std::unordered_map<std::string, raylib::Texture2D>& uri_texture_cache() {
+    static auto* cache =
+        new std::unordered_map<std::string, raylib::Texture2D>();
+    return *cache;
+}
 
 LoadedTexture load_texture_from_image(const tinygltf::Image& image,
                                       const std::string& base_dir) {
@@ -281,8 +287,9 @@ LoadedTexture load_texture_from_image(const tinygltf::Image& image,
     // External image referenced by URI (cached across models sharing an atlas)
     if (!image.uri.empty()) {
         const std::string path = base_dir + "/" + image.uri;
-        auto it = g_uri_texture_cache.find(path);
-        if (it != g_uri_texture_cache.end()) {
+        auto& cache = uri_texture_cache();
+        auto it = cache.find(path);
+        if (it != cache.end()) {
             result.texture = it->second;
             result.valid = result.texture.id != 0;
             return result;
@@ -295,7 +302,7 @@ LoadedTexture load_texture_from_image(const tinygltf::Image& image,
         raylib::UnloadImage(img);
         result.valid = result.texture.id != 0;
         if (result.valid) {
-            g_uri_texture_cache.emplace(path, result.texture);
+            cache.emplace(path, result.texture);
         }
         return result;
     }
@@ -387,12 +394,13 @@ raylib::Color to_color(const std::vector<double>& v) {
 namespace gltf_loader {
 
 void clear_texture_cache() {
-    for (auto& [path, tex] : g_uri_texture_cache) {
+    auto& cache = uri_texture_cache();
+    for (auto& [path, tex] : cache) {
         if (tex.id != 0) {
             raylib::UnloadTexture(tex);
         }
     }
-    g_uri_texture_cache.clear();
+    cache.clear();
 }
 
 std::optional<raylib::Model> load_model(const std::string& filename,
