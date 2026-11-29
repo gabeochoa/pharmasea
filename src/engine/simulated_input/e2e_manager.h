@@ -11,6 +11,7 @@
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wshadow"
+#include "../../../vendor/afterhours/src/drawing_helpers.h"
 #include "../../../vendor/afterhours/src/plugins/e2e_testing/e2e_testing.h"
 #include "../../../vendor/afterhours/src/plugins/e2e_testing/perf_commands.h"
 #include "../../../vendor/afterhours/src/plugins/e2e_testing/state_commands.h"
@@ -383,14 +384,23 @@ void handle_expect(testing::PendingE2ECommand& cmd) {
 }
 
 bool capture_png_to(const fs::path& out) {
-    raylib::Image image =
-        raylib::LoadImageFromTexture(App::get().get_main_texture());
-    if (image.data == nullptr) return false;
-    raylib::ImageFlipVertical(&image);
+    // AH-11: one upstream readback (unflipped texture, flip baked in)
+    // instead of LoadImageFromTexture + a manual vertical flip.
+    const auto capture = afterhours::read_texture_rgba(
+        App::get().get_main_texture(), std::nullopt, true);
+    if (!capture) return false;
+    raylib::Image image{};
+    image.data = const_cast<void*>(
+        static_cast<const void*>(capture->pixels.data()));
+    image.width = capture->width;
+    image.height = capture->height;
+    image.mipmaps = 1;
+    image.format = raylib::PIXELFORMAT_UNCOMPRESSED_R8G8B8A8;
     int file_size = 0;
     unsigned char* png_data =
         raylib::ExportImageToMemory(image, ".png", &file_size);
-    raylib::UnloadImage(image);
+    // Do not UnloadImage: the pixels are owned by `capture`, which
+    // lives until after the export above.
     if (png_data == nullptr || file_size <= 0) return false;
     std::ofstream file(out, std::ios::binary);
     if (!file.is_open()) {
@@ -457,6 +467,26 @@ void register_custom_commands(afterhours::SystemManager& sm) {
 
 
     auto expect = [](testing::PendingE2ECommand& cmd) { handle_expect(cmd); };
+    // AH-15: prove the runner knows which script is running, via the
+    // new current_script() API (index/path/stem name).
+    testing::register_command(
+        sm, "expect_script", [](testing::PendingE2ECommand& cmd) {
+            if (cmd.args.empty()) {
+                cmd.fail("expect_script requires a script stem name");
+                return;
+            }
+            const auto info = runner.current_script();
+            if (!info) {
+                cmd.fail("expect_script: no current script");
+                return;
+            }
+            if (info->name == cmd.args[0]) {
+                cmd.consume();
+            } else {
+                cmd.retry_with("expected script '" + cmd.args[0] +
+                               "', running '" + info->name + "'");
+            }
+        });
     testing::register_command(sm, "expect_menu_state", expect);
     testing::register_command(sm, "expect_game_state", expect);
     testing::register_command(sm, "expect_day", expect);
@@ -927,6 +957,18 @@ inline void init() {
         testing::register_cleanup(pack);
         pack_ready = true;
     }
+
+    // AH-15: script-boundary reset. walk_state is per-script state
+    // owned by the custom walk_to command; without this, a script
+    // ending mid-walk leaked a running walk (and held keys) into the
+    // next script. The callback fires with the NEXT script's info.
+    runner.set_reset_callback(
+        [](const testing::E2ERunner::ScriptInfo& next) {
+            walk_state = WalkState{};
+            release_move_keys();
+            log_info("e2e: next script '{}' (index {})", next.name,
+                     next.index);
+        });
 
     runner.set_timeout(1800.f);
     if (!E2E_RESULTS_JSON.empty()) {

@@ -1,7 +1,7 @@
 
 #include "game.h"
 
-#include "afterhours/src/log_file.h"
+#include "afterhours/src/plugins/log_file.h"
 #include "afterhours/src/plugins/files.h"
 #include "cli_args.h"
 #include "engine/assert.h"
@@ -108,7 +108,7 @@ void init_app_core(const AppInitConfig& config = {}) {
         WIN_W(),
         WIN_H(),
         config.window_title,
-        raylib::LOG_ERROR,
+        afterhours::graphics::TraceLogLevel::Error,
         HEADLESS,
     });
 
@@ -321,6 +321,8 @@ int main(int argc, char* argv[]) {
         } catch (const std::exception& e) {
             std::cout << "Map viewer exception: " << e.what() << std::endl;
         }
+        afterhours::log_file::close();
+        ::log_sink_fn = nullptr;
         return 0;
     }
 
@@ -354,5 +356,12 @@ int main(int argc, char* argv[]) {
     }
     network::Server::shutdown();
     network_info.reset();
+    // Close the log file and detach the sink before static destructors
+    // run (e.g. Preload::~Preload -> TextureLibrary::unload_all):
+    // afterhours::log_file::detail::mutex() is a function-local static
+    // that can be destroyed before global singletons, causing
+    // write_line() to lock a destroyed std::mutex (SIGABRT on exit).
+    afterhours::log_file::close();
+    ::log_sink_fn = nullptr;
     return E2E_EXIT_CODE;
 }

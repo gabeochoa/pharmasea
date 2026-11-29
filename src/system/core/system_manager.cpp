@@ -354,7 +354,11 @@ struct PlayerInputSystem : public afterhours::System<CollectsUserInput> {
 };
 
 void SystemManager::register_input_systems() {
-    input_systems.register_update_system(std::make_unique<PlayerInputSystem>());
+    // AH-06: same Update stage, registered through the new Stage API
+    // so later stages (PreUpdate/PostUpdate/PreRender/OverlayRender)
+    // can be added without a second registration vocabulary.
+    input_systems.register_system(afterhours::Stage::Update,
+                                  std::make_unique<PlayerInputSystem>());
 }
 
 void SystemManager::process_inputs(const Entities& entities,

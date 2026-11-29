@@ -2,6 +2,8 @@
 #include "settings.h"
 
 #include <fstream>
+
+#include "afterhours/src/graphics.h"
 #include <system_error>
 
 #include "../preload.h"
@@ -103,6 +105,21 @@ void Settings::update_fullscreen(bool fs_enabled) {
 }
 
 void Settings::toggle_fullscreen() { update_fullscreen(!data.isFullscreen); }
+
+// AH-10: borderless windowed through the upstream graphics API, which
+// tracks the window-state flag. No-op on backends without it.
+void Settings::update_borderless_windowed(bool enabled) {
+    if (afterhours::graphics::is_window_borderless_windowed() == enabled) {
+        borderless_windowed = enabled;
+        return;
+    }
+    borderless_windowed = enabled;
+    afterhours::graphics::toggle_borderless_windowed();
+}
+
+void Settings::toggle_borderless_windowed() {
+    update_borderless_windowed(!borderless_windowed);
+}
 
 void Settings::update_last_used_ip_address(const std::string& ip) {
     data.last_ip_joined = ip;

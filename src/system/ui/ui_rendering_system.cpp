@@ -1,6 +1,9 @@
 
 #include "ui_rendering_system.h"
 
+#include "afterhours/src/drawing_helpers.h"
+#include "afterhours/src/rect.h"
+
 #include "../../building_locations.h"
 #include "../../components/can_order_drink.h"
 #include "../../components/has_client_id.h"
@@ -30,8 +33,20 @@ struct OrderCard {
 };
 static std::vector<OrderCard> orders_to_render;
 static float refresh_time = 0.f;
+static std::size_t last_queue_generation = 0;
 
 void render_current_register_queue(float dt) {
+    // AH-02: HasWaitingQueue membership changes (a register gaining or
+    // losing its queue component) refresh the cache immediately instead
+    // of waiting out the 2s floor. Queue contents and patience values
+    // still change by field writes, which do not bump the generation,
+    // so the 2s floor stays as the staleness bound for those.
+    const std::size_t queue_generation =
+        afterhours::component_generation<HasWaitingQueue>();
+    if (queue_generation != last_queue_generation) {
+        last_queue_generation = queue_generation;
+        refresh_time = 0.f;
+    }
     refresh_time -= dt;
     if (refresh_time < 0) {
         refresh_time = 2.f;
@@ -112,8 +127,11 @@ void render_current_register_queue(float dt) {
         auto card_index_rect =
             Rectangle{queue_window.x + (card_rect.width * i), queue_window.y,
                       card_rect.width, card_rect.height};
-        raylib::DrawRectangleRounded(
-            card_index_rect, 0.5f, 8,
+        // AH-01: same 0.5f roundness as a pixel radius (roundness is a
+        // fraction of half the short side), so cards keep their radius
+        // at any size.
+        afterhours::draw_rectangle_rounded_px(
+            card_index_rect, card_rect.height * 0.25f,
             ::ui::get_default_progress_bar_color(card.pct_time_left));
 
         float scale = 2.f;
@@ -256,10 +274,11 @@ void render_rent_due_progress_bar(const Entity& sophie, Rectangle round_timer) {
     path.y += (y_off - radius / 2.f);
     path.width = x_off + (spacing * 5);
     path.height = radius;
-    raylib::DrawRectangleRounded(path, 0.5f, 8, unfilled);
+    afterhours::draw_rectangle_rounded_px(path, path.height * 0.25f,
+                                          unfilled);
 
     path.width = x_off + (spacing * (5 - circle));
-    raylib::DrawRectangleRounded(path, 0.5f, 8, filled);
+    afterhours::draw_rectangle_rounded_px(path, path.height * 0.25f, filled);
 
     for (int i = 5; i >= 0; i--) {
         raylib::DrawCircleV({round_timer.x + x_off, round_timer.y + y_off},

@@ -129,7 +129,8 @@ void SettingsLayer::draw_base_screen(float) {
     {
         auto [master_vol, music_vol, sfx_vol, ui_theme, resolution, language,
               streamer, postprocessing, lighting, snapCamera, vsync,
-              fullscreen] = rect::hsplit<12>(rect::bpad(rows, 85), 20);
+              fullscreen, borderless] =
+            rect::hsplit<13>(rect::bpad(rows, 85), 20);
 
         {
             auto [label, control] = rect::vsplit(master_vol, 30);
@@ -298,6 +299,27 @@ void SettingsLayer::draw_base_screen(float) {
                                      Settings::get().data.isFullscreen});
                 result) {
                 Settings::get().update_fullscreen(result.as<bool>());
+            }
+        }
+
+        {
+            // AH-10: session-only borderless toggle (see Settings::
+            // borderless_windowed). Label is untranslated: there is no
+            // borderless string in the translation packs, and adding
+            // one would churn every .po file for a session toggle.
+            auto [label, control] = rect::vsplit(borderless, 30);
+            control = rect::rpad(control, 10);
+
+            text(Widget{label}, NO_TRANSLATE("Borderless window"));
+
+            if (auto result = checkbox(
+                    Widget{control},
+                    CheckboxData{
+                        .selected =
+                            Settings::get().borderless_windowed});
+                result) {
+                Settings::get().update_borderless_windowed(
+                    result.as<bool>());
             }
         }
 

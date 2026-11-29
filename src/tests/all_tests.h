@@ -45,6 +45,7 @@
 #include "test_trigger_area_phase.h"
 #include "test_map_playability.h"
 #include "test_pathing.h"
+#include "test_afterhours_onboarding.h"
 #include "test_ui_widget.h"
 
 namespace tests {
@@ -93,6 +94,7 @@ inline void run_all() {
     random_tests();
 
     test_ui_widget();
+    test_afterhours_onboarding();
     all_tests();
 
     lerp_test();

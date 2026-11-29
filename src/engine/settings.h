@@ -141,6 +141,12 @@ struct Settings {
 
     settings::Data data;
 
+    // AH-10: session-only window mode; deliberately NOT part of
+    // settings::Data's serialised tuple, so toggling it never resets
+    // (or is lost by) the version-fragile settings file. It resets
+    // to windowed on restart.
+    bool borderless_windowed = false;
+
     std::vector<settings::LanguageInfo> lang_options;
 
     Settings() : data(settings::Data()) {}
@@ -156,6 +162,8 @@ struct Settings {
     void update_window_size(afterhours::window_manager::Resolution rez);
     void update_fullscreen(bool fs_enabled);
     void toggle_fullscreen();
+    void update_borderless_windowed(bool enabled);
+    void toggle_borderless_windowed();
     void update_last_used_ip_address(const std::string& ip);
     void update_master_volume(float nv);
     void update_music_volume(float nv);

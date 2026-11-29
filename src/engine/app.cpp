@@ -11,10 +11,13 @@
 #include "raylib.h"
 //
 
+#include "afterhours/src/plugins/screen_transition.h"
+
 #include "../globals.h"
 #include "../libraries/shader_library.h"
 #include "log.h"
 #include "settings.h"
+#include "statemanager.h"
 #include "simulated_input/simulated_input.h"
 
 // Layered input system
@@ -30,6 +33,23 @@
 #include <condition_variable>
 
 extern bool MCP_ENABLED;
+
+namespace {
+
+// AH-13: one screen transition, driven by the pause edge. The
+// transition snapshots the previous frame's mainRT and draws over
+// the incoming frame; it is skipped headless and under E2E (where
+// screenshots must be deterministic). present_render_texture /
+// resize_render_target are NOT used: pharmasea owns its own mainRT
+// and never initialises the afterhours graphics backend in windowed
+// mode, so graphics::get_render_texture() has no texture to present
+// or resize there. Wiring those would mean moving mainRT onto the
+// backend texture; recorded as the follow-up in the todo.
+afterhours::ScreenTransition screen_transition;
+bool screen_transition_pending = false;
+bool last_paused_state = false;
+
+}  // namespace
 
 namespace {
 struct ScreenshotState {
@@ -162,7 +182,7 @@ void App::end_post_processing() {
 
 App::App(const AppSettings& settings) {
     // This goes above Init since that loves to spew errors
-    raylib::SetTraceLogLevel(settings.logLevel);
+    afterhours::graphics::set_trace_log_level(settings.logLevel);
     //
     width = settings.width;
     height = settings.height;
@@ -203,6 +223,7 @@ void App::loadLayers(const std::vector<Layer*>& layers) {
 }
 
 App::~App() {
+    screen_transition.shutdown();
     if (use_headless) {
         headless_backend.shutdown();
     } else {
@@ -312,6 +333,20 @@ void App::update(float dt) {
     }
 #endif
 
+    // AH-13: pause-edge detection for the screen transition. The
+    // snapshot must come from the previous frame's mainRT, so only
+    // arm it here; draw() begins it before rendering the new frame.
+    if (!use_headless && !E2E_ENABLED) {
+        const bool paused = GameState::get().is(game::State::Paused);
+        if (paused != last_paused_state) {
+            last_paused_state = paused;
+            screen_transition.set_kind(
+                paused ? afterhours::TransitionKind::FadeToBlack
+                         : afterhours::TransitionKind::CrossDissolve);
+            screen_transition_pending = true;
+        }
+    }
+
     // Reset per-frame synthetic input state before polling
     input_injector::reset_frame();
 
@@ -328,6 +363,15 @@ void App::update(float dt) {
 
 void App::draw(float dt) {
     TRACY_ZONE_SCOPED;
+
+    // AH-13: snapshot the outgoing frame before the incoming one is
+    // drawn into mainRT. Guarded to the same conditions as the arming
+    // above, and to a live transition texture of the current size.
+    if (screen_transition_pending && !use_headless && !E2E_ENABLED) {
+        screen_transition_pending = false;
+        screen_transition.init(width, height);
+        screen_transition.begin(mainRT.texture);
+    }
 
     draw_all_to_texture(dt);
 #ifdef AFTER_HOURS_ENABLE_MCP
@@ -368,6 +412,13 @@ void App::render_to_screen() {
                            {0, 0}, WHITE);
         }
         App::end_post_processing();
+        // AH-13: overlay the transition over the presented frame, in
+        // the same full-window dest the blit above uses.
+        if (screen_transition.active()) {
+            screen_transition.draw(
+                Rectangle{0.f, 0.f, (float) width, (float) height});
+            screen_transition.tick(raylib::GetFrameTime());
+        }
     }
     raylib::EndDrawing();
 }

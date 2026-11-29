@@ -2,6 +2,7 @@
 #pragma once
 
 #include "../runtime_globals.h"
+#include "afterhours/src/drawing_helpers.h"
 #include "callback_registry.h"
 #include "focus.h"
 #include "rect.h"
@@ -116,8 +117,17 @@ inline void draw_any_rect(const RectRenderInfo& info) {
                         info.rect, info.roundedInfo.roundness,
                         info.roundedInfo.segments, info.color);
                 } else {
-                    DrawRectangleRounded(info.rect, info.roundedInfo.roundness,
-                                         info.roundedInfo.segments, info.color);
+                    // AH-01: go through the pixel-radius helper so the
+                    // all-corners mask is always set (the backend default
+                    // mask silently draws a square fill). Pixel radius
+                    // is the stored roundness fraction of half the
+                    // short side, so existing visuals are unchanged.
+                    const float px =
+                        info.roundedInfo.roundness *
+                        std::min(info.rect.width, info.rect.height) / 2.f;
+                    afterhours::draw_rectangle_rounded_px(
+                        info.rect, px, info.color,
+                        info.roundedInfo.segments);
                 }
             } else {
                 if (info.outlineInfo.outlineOnly) {

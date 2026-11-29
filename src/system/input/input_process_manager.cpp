@@ -4,6 +4,7 @@
 #include "input_process_manager.h"
 
 #include "../../engine/input_helper.h"
+#include "afterhours/src/plugins/math_helpers.h"
 #include "input_process_manager_utilities.h"
 #include "inround/pass_time_for_active_fishing_games_system.h"
 #include "inround/reset_empty_work_furniture_system.h"
@@ -88,8 +89,10 @@ void collect_user_input(Entity& entity, float dt) {
     // we need to rotate these controls based on the camera
     auto* cam = globals::game_cam();
     if (!cam) return;
-    auto camAngle = util::rad2deg(cam->angle.x);
-    camAngle = std::fmod(camAngle, 360.0f);
+    // AH-04: wrap_angle keeps the yaw in [-pi, pi]; shifting the
+    // negative half up gives the same [0, 360) range the old fmod
+    // block produced, without a hand-rolled normalisation.
+    auto camAngle = util::rad2deg(afterhours::math::wrap_angle(cam->angle.x));
     if (camAngle < 0.0f) {
         camAngle += 360.0f;
     }

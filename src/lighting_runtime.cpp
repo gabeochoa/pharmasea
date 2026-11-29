@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstdint>
 
+#include "afterhours/src/random_engine.h"
 #include "building_locations.h"
 #include "components/transform.h"
 #include "engine/util.h"
@@ -183,13 +184,13 @@ inline void rebuild_indoor_light_layout() {
         const float ly = 4.0f;
         const float r = radius_for_rect(rect);
 
-        // Add deterministic jitter per light to make positions less "grid
-        // obvious".
+        // AH-05: deterministic jitter per light to make positions less
+        // "grid obvious", via the upstream stateless hash (portable
+        // across STLs, unlike RngStream). Positions shift slightly vs
+        // the old hand-rolled hash; they stay deterministic per seed.
+        // hash01 returns [0, 1), so (t - 0.5) * 0.7 keeps [-0.35, 0.35].
         auto jitter = [](int seed) -> float {
-            // Simple hash -> [-0.35, 0.35]
-            uint32_t x = (uint32_t) (seed * 2654435761u);
-            x ^= x >> 16;
-            float t = (x & 1023u) / 1023.0f;
+            const float t = afterhours::random::hash01(seed, 0, 0x4C494748u);
             return (t - 0.5f) * 0.7f;
         };
 

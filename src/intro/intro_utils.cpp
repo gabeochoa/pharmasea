@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 
+#include "afterhours/src/plugins/math_helpers.h"
+
 namespace intro {
 
 float animation_progress(float elapsed, float start_time, float duration) {
@@ -18,7 +20,9 @@ float animation_progress(float elapsed, float start_time, float duration) {
 
 raylib::Color white_alpha(float elapsed, float start, float duration) {
     float alpha_t = std::clamp((elapsed - start) / duration, 0.0F, 1.0F);
-    float alpha_f = std::lerp(0.0F, 255.0F, alpha_t);
+    // AH-04: ease the fade in with smoothstep instead of a linear ramp.
+    float alpha_f =
+        std::lerp(0.0F, 255.0F, afterhours::math::smoothstep(0.0F, 1.0F, alpha_t));
     unsigned char alpha =
         static_cast<unsigned char>(std::clamp(alpha_f, 0.0F, 255.0F));
     return {255, 255, 255, alpha};
@@ -31,6 +35,8 @@ raylib::Color fade_out(raylib::Color color, float elapsed,
     }
     float fade_progress =
         animation_progress(elapsed, fade_start_time, fade_duration);
+    fade_progress =
+        afterhours::math::smoothstep(0.0F, 1.0F, fade_progress);
     float scaled_alpha = static_cast<float>(color.a) * (1.0F - fade_progress);
     color.a = static_cast<unsigned char>(scaled_alpha);
     return color;

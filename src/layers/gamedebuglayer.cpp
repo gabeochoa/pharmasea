@@ -25,6 +25,8 @@
 #include "../system/core/system_manager.h"
 #include "raylib.h"
 
+#include "afterhours/src/rect.h"
+
 void GameDebugLayer::onUpdate(float) {}
 void GameDebugLayer::onDraw(float dt) {
     if (!MenuState::s_in_game()) return;
@@ -42,9 +44,14 @@ void GameDebugLayer::draw_debug_ui(float dt) {
 
     auto window = Rectangle{0, 0, WIN_WF(), WIN_HF()};
     auto [l_col, _] = rect::vsplit(window, 20);
+    // AH-03: horizontal-only inset in CSS order (top, right, bottom,
+    // left); Sides is {top, left, bottom, right} internally, so the
+    // css() factory is what keeps left/right from swapping.
+    auto l_col_padded = afterhours::rect::pad(
+        l_col, afterhours::rect::Sides::css(0.f, 12.f, 0.f, 12.f));
 
     auto [_ping_game_version, menu_state, player_info, round_info,
-          _bottom_padding] = rect::hsplit<5>(l_col, 20);
+          _bottom_padding] = rect::hsplit<5>(l_col_padded, 20);
 
     {
         auto [menu_div, game_div] = rect::hsplit<2>(menu_state, 10);

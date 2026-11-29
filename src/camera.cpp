@@ -2,6 +2,7 @@
 #include "camera.h"
 
 #include "afterhours/src/plugins/input_system.h"
+#include "afterhours/src/plugins/math_helpers.h"
 #include "engine/settings.h"
 
 void GameCam::angleMinMaxClamp() {
@@ -69,6 +70,12 @@ void GameCam::updateCamera() {
         target_distance = free_distance_min_clamp;
     if (target_distance > free_distance_max_clamp)
         target_distance = free_distance_max_clamp;
+
+    // AH-04: keep the yaw wrapped in [-pi, pi] instead of letting mouse
+    // drags grow it without bound; sin/cos are periodic, so the
+    // position below is unchanged, but the stored angle stays bounded
+    // for anything that reads it (e.g. movement rotation).
+    angle.x = afterhours::math::wrap_angle(angle.x);
 
     // Update camera position with changes
     camera.position.x =

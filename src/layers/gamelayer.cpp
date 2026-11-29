@@ -3,6 +3,7 @@
 
 #include "../building_locations.h"
 #include "../drawing_util.h"
+#include "afterhours/src/graphics.h"
 #include "../engine/input_helper.h"
 #include "../engine/input_utilities.h"
 #include "../engine/ui/color.h"
@@ -42,11 +43,14 @@ void GameLayer::handle_input() {
     bool is_left_down = raylib::IsMouseButtonDown(raylib::MOUSE_BUTTON_LEFT);
 
     if (is_left_down && !was_left_down) {
-        // Just pressed
-        raylib::HideCursor();
+        // AH-10: hide the cursor through the upstream cursor mode
+        // instead of raylib Hide/ShowCursor directly, so the mode is
+        // tracked (and restorable) in one place.
+        afterhours::graphics::set_cursor_mode(
+            afterhours::graphics::CursorMode::Hidden);
     } else if (!is_left_down && was_left_down) {
-        // Just released
-        raylib::ShowCursor();
+        afterhours::graphics::set_cursor_mode(
+            afterhours::graphics::CursorMode::Free);
     }
     was_left_down = is_left_down;
 }
@@ -63,7 +67,15 @@ void GameLayer::onUpdate(float dt) {
     // Handle input via polling
     handle_input();
 
-    if (MenuState::s_in_game()) play_music();
+    // AH-09: pause the theme while paused (position-preserving) and
+    // resume it on unpause, instead of letting play_music() restart
+    // it from the top via PlayMusicStream.
+    if (GameState::get().is(game::State::Paused)) {
+        Music::pause(strings::music::SUPERMARKET);
+    } else if (MenuState::s_in_game()) {
+        Music::resume(strings::music::SUPERMARKET);
+        play_music();
+    }
 
     if (!GameState::get().should_update()) return;
 

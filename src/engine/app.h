@@ -16,7 +16,9 @@ struct App {
         int width;
         int height;
         const char* title;
-        raylib::TraceLogLevel logLevel = raylib::LOG_ERROR;
+        // AH-10: typed upstream log level, not a raw raylib int.
+        afterhours::graphics::TraceLogLevel logLevel =
+            afterhours::graphics::TraceLogLevel::Error;
         bool headless = false;
     };
 
