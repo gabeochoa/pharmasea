@@ -187,7 +187,11 @@ App::App(const AppSettings& settings) {
     cfg.title = settings.title;
     cfg.enable_msaa = false;
     cfg.audio = false;
-    cfg.hidpi = false;
+    // Enable HiDPI so GetRenderWidth()/GetWindowScaleDPI() matches the logical
+    // window size on macOS Retina; with hidpi=false, GetRenderWidth() stayed
+    // 1x while GetWindowScaleDPI() reported 2x, causing window_to_content() to
+    // scale mouse coordinates by 2x in the top-left quadrant (breaking Pause).
+    cfg.hidpi = true;
 
     graphics_initialized = afterhours::graphics::init(cfg);
     if (!graphics_initialized && use_headless) {

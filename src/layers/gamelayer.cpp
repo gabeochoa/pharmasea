@@ -37,9 +37,17 @@ void GameLayer::handle_input() {
         GameState::get().pause();
     }
 
-    // Handle mouse for cursor visibility (direct polling)
-    // Note: We check current state vs previous to detect transitions
+    // Handle mouse for cursor visibility (direct polling).
+    // Don't hide the cursor while paused so the pause menu stays clickable.
     static bool was_left_down = false;
+    if (GameState::get().is(game::State::Paused)) {
+        if (was_left_down) {
+            afterhours::graphics::set_cursor_mode(
+                afterhours::graphics::CursorMode::Free);
+            was_left_down = false;
+        }
+        return;
+    }
     bool is_left_down = raylib::IsMouseButtonDown(raylib::MOUSE_BUTTON_LEFT);
 
     if (is_left_down && !was_left_down) {
