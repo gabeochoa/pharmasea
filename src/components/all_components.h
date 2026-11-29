@@ -6,7 +6,7 @@
 #include <tuple>
 #include <utility>
 
-#include "../../vendor/afterhours/src/type_name.h"
+#include "afterhours/src/type_name.h"
 
 // This header is intended to be a single include point for:
 // - all component type definitions (useful for serialization/registration)

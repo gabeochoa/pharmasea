@@ -4,7 +4,7 @@
 // Keeps the pharmasea `input_injector::` API so callers don't change,
 // but all state lives in afterhours::testing::input_injector.
 
-#include "../../../vendor/afterhours/src/plugins/e2e_testing/input_injector.h"
+#include "afterhours/src/plugins/e2e_testing/input_injector.h"
 
 namespace ah_injector = afterhours::testing::input_injector;
 

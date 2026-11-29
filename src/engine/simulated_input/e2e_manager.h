@@ -11,11 +11,11 @@
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wshadow"
-#include "../../../vendor/afterhours/src/drawing_helpers.h"
-#include "../../../vendor/afterhours/src/plugins/e2e_testing/e2e_testing.h"
-#include "../../../vendor/afterhours/src/plugins/e2e_testing/perf_commands.h"
-#include "../../../vendor/afterhours/src/plugins/e2e_testing/state_commands.h"
-#include "../../../vendor/afterhours/src/plugins/settings_table.h"
+#include "afterhours/src/drawing_helpers.h"
+#include "afterhours/src/plugins/e2e_testing/e2e_testing.h"
+#include "afterhours/src/plugins/e2e_testing/perf_commands.h"
+#include "afterhours/src/plugins/e2e_testing/state_commands.h"
+#include "afterhours/src/plugins/settings_table.h"
 #pragma GCC diagnostic pop
 #include "../../client_server_comm.h"
 #include "../../components/can_hold_item.h"

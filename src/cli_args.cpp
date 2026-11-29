@@ -6,7 +6,7 @@
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wshadow"
-#include "../vendor/afterhours/src/plugins/e2e_testing/harness.h"
+#include "afterhours/src/plugins/e2e_testing/harness.h"
 #pragma GCC diagnostic pop
 #include "engine/log.h"
 #include "globals.h"

@@ -151,7 +151,7 @@ Consolidated from the former gaps + onboarding sections, `afterhours_gaps.md` (G
 - [ ] (a) Progress sync: serialize per-customer progress (`num_orders_had`, G-M6) via plugin state sync, or document it host-only — client mirrors always read 0 today. First step: decide serialize-vs-document with save owners
 
 **Vendor hygiene (c, local cleanup):**
-- [ ] (c) Includes: route all vendor includes through the local wrapper `src/ah.h` and stop including vendor internal headers (merged former pair) — one include surface to bump. First step: grep direct `afterhours/src/` includes outside `ah.h`
+- [ ] (c) Includes: route all vendor includes through the local wrapper `src/ah.h` and stop including vendor internal headers (merged former pair) — PARTIAL: all 6 relative `../vendor/afterhours/` includes in `src/` converted to `afterhours/src/...` (zero relative vendor/afterhours includes remain). Remaining: decide whether to funnel plugin includes through `src/ah.h`.
 - [ ] (c/b) Serialization: centralize serialization on vendor implementations and standardize on `afterhours::Entities`/`afterhours::RefEntity` aliases (merged former pair) — deletes local alias/serialization drift. First step: inventory local aliases in `src/entity.h`
 - [ ] (a/b) Evaluate migrating `EntityHelper` functionality to vendor; review vendor job/task facilities and component-registration utilities (merged former trio; evaluate only) — each may delete local helpers if upstream fits. First step: one-page API comparison per facility, no code
 - [x] (c) Submodule: `vendor/afterhours` initialized and pinned — verified: `.gitmodules` present, gitlink and checked-out HEAD both `4d8da9e08c46d0c7f2a7004b746b7b31e28bdadd`
