@@ -29,7 +29,7 @@ inline void begin(std::shared_ptr<ui::UIContext> ui_context, float dt) {
     auto& m = ah_injector::detail::mouse;
     if (m.active) {
         focus::mouse_info.pos = {m.pos.x, m.pos.y};
-        focus::mouse_info.leftDown = m.left_down;
+        focus::mouse_info.leftDown = ah_injector::is_mouse_button_down();
     }
 
     //

@@ -74,11 +74,6 @@ inline bool is_mouse_click(const Widget& widget) {
     if (ah_injector::detail::mouse.active && mouse_info.leftDown &&
         is_active_and_hot(widget.id)) {
         input_injector::release_scheduled_click();
-        if (ah_injector::detail::mouse.auto_release) {
-            ah_injector::detail::mouse.left_down = false;
-            ah_injector::detail::mouse.auto_release = false;
-            ah_injector::detail::mouse.just_released = true;
-        }
         if (!ah_injector::detail::mouse.left_down) {
             mouse_info.leftDown = false;
         }

@@ -1,0 +1,26 @@
+# Afterhours UI Migration
+
+Migrating pharmasea off its legacy custom immediate-mode UI (`src/engine/ui/ui.h`, `focus.h`, `ui.cpp`, `autolayout.h`) onto `afterhours::ui`.
+
+## Architecture
+
+- **`src/engine/ui/afterhours_ui.h/.cpp`**: Hosts `afterhours::ui` inside its own isolated `afterhours::EntityCollection` + `afterhours::SystemManager` so UI entities never mix into pharmasea's serialized game entity collection.
+- Syncs `Preload::get().font` into `afterhours::ui::FontManager` and `ui::UI_THEME` into `ThemeDefaults`, updates resolution on resize (`App::update`), and exposes `afterhours_ui::run_screen(dt, builder)` + `svg_button` / `svg_text` helpers so layers can be migrated one by one without breaking unmigrated layers.
+
+## Migration Checklist
+
+### Done
+- [x] `afterhours_ui` host bridge (`src/engine/ui/afterhours_ui.h/.cpp`)
+- [x] `MenuLayer` (`src/layers/menulayer.h`) — Root main menu
+- [x] `AboutLayer` (`src/layers/aboutlayer.h`) — About screen
+
+### Remaining layers
+- [ ] `PauseLayer` (`src/layers/pauselayer.h/.cpp`) — Pause menu + upgrade grid
+- [ ] `NetworkLayer` (`src/layers/networklayer.h/.cpp`) — Username text input, Host/Join, Lobby list
+- [ ] `SettingsLayer` (`src/layers/settingslayer.h/.cpp`) — Sliders, dropdowns, checkboxes, keybinding controls
+- [ ] `RoundEndReasonLayer` (`src/layers/round_end_reason_layer.h`)
+- [ ] `RecipeBookLayer` (`src/layers/recipe_book_layer.h/.cpp`)
+- [ ] `DebugSettingsLayer` (`src/layers/debug_settings.h`)
+- [ ] `SeedManagerLayer` (`src/layers/seedmanagerlayer.h/.cpp`)
+- [ ] `UITestLayer` (`src/layers/uitestlayer.h`) — remove once legacy `ui::` is retired
+- [ ] Delete legacy `src/engine/ui/{ui.h,ui.cpp,focus.h,ui_context.h,ui_internal.h,ui_input_manager.h,ui_render_textures.h,autolayout.h,callback_registry.h,element_result.h,state.h,widget.h}` once all layers above are migrated.

@@ -15,6 +15,7 @@ extern bool disable_models_flag;
 #include "dataclass/settings.h"
 #include "engine/keymap.h"
 #include "engine/settings.h"
+#include "engine/ui/afterhours_ui.h"
 #include "engine/ui/theme.h"
 #include "intro/intro_runner.h"
 #include "intro/logo_intro_scene.h"
@@ -77,6 +78,10 @@ void Preload::update_ui_theme(const std::string& theme) {
     using namespace ui;
     if (themes.contains(theme)) {
         UI_THEME = themes.at(theme);
+        afterhours_ui::set_theme_and_font(
+            this->font, UI_THEME.font, UI_THEME.darkfont, UI_THEME.background,
+            UI_THEME.primary, UI_THEME.secondary, UI_THEME.accent,
+            UI_THEME.error);
     }
 }
 

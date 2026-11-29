@@ -8,16 +8,14 @@
 //
 #include "../engine.h"
 #include "../engine/svg_renderer.h"
-#include "../engine/ui/ui.h"
+#include "../engine/ui/afterhours_ui.h"
+#include "../engine/ui/theme.h"
 
 struct AboutLayer : public Layer {
     SVGRenderer svg;
-    std::shared_ptr<ui::UIContext> ui_context;
 
     AboutLayer()
-        : Layer(strings::menu::ABOUT),
-          svg(SVGRenderer("about_screen")),
-          ui_context(std::make_shared<ui::UIContext>()) {}
+        : Layer(strings::menu::ABOUT), svg(SVGRenderer("about_screen")) {}
     virtual ~AboutLayer() {}
 
     void handleInput() {
@@ -52,17 +50,20 @@ struct AboutLayer : public Layer {
         if (MenuState::get().is_not(menu::State::About)) return;
         raylib::SetExitKey(raylib::KEY_NULL);
         ext::clear_background(ui::UI_THEME.background);
-        using namespace ui;
-        begin(ui_context, dt);
 
         svg.draw_background();
-        svg.text("AboutText", NO_TRANSLATE(strings::ABOUT_INFO));
 
-        if (svg.button("BackButton",
-                       TranslatableString(strings::i18n::BACK_BUTTON))) {
-            MenuState::get().go_back();
-        }
+        afterhours_ui::run_screen(
+            dt, [&](afterhours::Entity& root, afterhours_ui::Context& ctx) {
+                afterhours_ui::svg_text(ctx, root, 1, svg.rect("AboutText"),
+                                        strings::ABOUT_INFO, 30.f);
 
-        end();
+                if (afterhours_ui::svg_button(
+                        ctx, root, 2, svg.rect("BackButton"),
+                        translation_lookup(
+                            TranslatableString(strings::i18n::BACK_BUTTON)))) {
+                    MenuState::get().go_back();
+                }
+            });
     }
 };

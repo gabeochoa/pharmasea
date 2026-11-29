@@ -37,6 +37,19 @@ inline void release_scheduled_click() {
     ah_injector::release_scheduled_click();
 }
 
-inline void reset_frame() { ah_injector::reset_frame(); }
+inline void reset_frame() {
+    auto& m = ah_injector::detail::mouse;
+    const bool any_down = m.left_down || m.right_down || m.middle_down;
+    if (m.press_frames > 0 && any_down) {
+        m.press_frames--;
+    } else if (m.auto_release && any_down) {
+        m.left_down = false;
+        m.right_down = false;
+        m.middle_down = false;
+        m.auto_release = false;
+        m.just_released = true;
+    }
+    ah_injector::reset_frame();
+}
 
 }  // namespace input_injector

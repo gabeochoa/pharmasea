@@ -1,0 +1,228 @@
+#include <algorithm>
+#include <cmath>
+#include <memory>
+
+#define AFTER_HOURS_REPLACE_LOGGING
+#include "../../log/log.h"
+#define AFTER_HOURS_SYSTEM
+#define AFTER_HOURS_USE_RAYLIB
+#define AFTER_HOURS_ENABLE_E2E_TESTING
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wshadow"
+#pragma GCC diagnostic ignored "-Wunused-result"
+#include "afterhours/ah.h"
+#include "afterhours/src/plugins/e2e_testing/input_injector.h"
+#include "afterhours/src/plugins/e2e_testing/test_input.h"
+#include "afterhours/src/plugins/key_codes.h"
+#include "afterhours/src/plugins/window_manager.h"
+#define AFTER_HOURS_IMM_UI
+#include "afterhours/src/plugins/ui.h"
+#pragma GCC diagnostic pop
+
+#include "../../globals.h"
+#include "afterhours_ui.h"
+
+namespace ui {
+struct UITheme;
+extern UITheme UI_THEME;
+}  // namespace ui
+
+namespace afterhours_ui {
+
+namespace {
+
+namespace aui = afterhours::ui;
+namespace imm = afterhours::ui::imm;
+
+afterhours::EntityCollection g_ui_host_collection;
+afterhours::SystemManager g_ui_systems;
+std::function<void(afterhours::Entity&, Context&)> g_active_builder;
+bool g_initialized = false;
+raylib::Font g_cached_font{};
+bool g_has_font = false;
+raylib::Color g_theme_font{255, 255, 255, 255};
+raylib::Color g_theme_darkfont{40, 40, 40, 255};
+raylib::Color g_theme_bg{30, 20, 15, 255};
+raylib::Color g_theme_primary{184, 152, 157, 255};
+raylib::Color g_theme_secondary{110, 88, 92, 255};
+raylib::Color g_theme_accent{240, 210, 110, 255};
+raylib::Color g_theme_error{220, 60, 60, 255};
+
+bool g_prev_synth_left_down = false;
+
+struct ActiveScreenBridge : afterhours::System<> {
+    void once(float) override {
+        if (!g_active_builder) return;
+        auto& coll = aui::UICollectionHolder::get().collection;
+        if (!coll.has_singleton<Context>()) return;
+        afterhours::Entity& root = coll.get_singleton<Context>().get();
+        auto& ctx = root.get<Context>();
+        auto& m = afterhours::testing::input_injector::detail::mouse;
+        if (m.active) {
+            ctx.mouse.pos = {m.pos.x, m.pos.y};
+            const bool down =
+                afterhours::testing::input_injector::is_mouse_button_down();
+            ctx.mouse.left_down = down;
+            ctx.mouse.just_pressed = !g_prev_synth_left_down && down;
+            ctx.mouse.just_released = g_prev_synth_left_down && !down;
+            g_prev_synth_left_down = down;
+        } else {
+            g_prev_synth_left_down = false;
+        }
+        g_active_builder(root, ctx);
+    }
+};
+
+afterhours::Color to_ah_color(raylib::Color c) {
+    return afterhours::Color{c.r, c.g, c.b, c.a};
+}
+
+}  // namespace
+
+void set_theme_and_font(raylib::Font font, raylib::Color font_col,
+                        raylib::Color darkfont_col, raylib::Color bg_col,
+                        raylib::Color primary_col, raylib::Color secondary_col,
+                        raylib::Color accent_col, raylib::Color error_col) {
+    g_cached_font = font;
+    g_has_font = true;
+    g_theme_font = font_col;
+    g_theme_darkfont = darkfont_col;
+    g_theme_bg = bg_col;
+    g_theme_primary = primary_col;
+    g_theme_secondary = secondary_col;
+    g_theme_accent = accent_col;
+    g_theme_error = error_col;
+    sync_theme();
+}
+
+void sync_theme() {
+    if (!g_initialized) return;
+    afterhours::EntityHelper::ScopedCollection guard(g_ui_host_collection);
+
+    if (g_has_font) {
+        if (auto* fm = aui::UICollectionHolder::get()
+                           .collection.get_singleton_cmp<aui::FontManager>()) {
+            fm->load_font(aui::UIComponent::DEFAULT_FONT, g_cached_font);
+        }
+    }
+
+    aui::Theme theme;
+    theme.font = to_ah_color(g_theme_font);
+    theme.darkfont = to_ah_color(g_theme_darkfont);
+    theme.font_muted = to_ah_color(g_theme_darkfont);
+    theme.background = to_ah_color(g_theme_bg);
+    theme.surface = to_ah_color(g_theme_primary);
+    theme.primary = to_ah_color(g_theme_primary);
+    theme.secondary = to_ah_color(g_theme_secondary);
+    theme.accent = to_ah_color(g_theme_accent);
+    theme.error = to_ah_color(g_theme_error);
+    theme.roundness = 0.25f;
+    theme.segments = 8;
+    imm::ThemeDefaults::get().set_theme(theme);
+}
+
+void init(int width, int height) {
+    if (g_initialized) {
+        on_resize(width, height);
+        sync_theme();
+        return;
+    }
+
+    afterhours::EntityHelper::ScopedCollection guard(g_ui_host_collection);
+    auto& input_host = g_ui_host_collection.createPermanentEntity();
+    afterhours::input::add_singleton_components(
+        input_host, aui::default_keymap<aui::DefaultAction>());
+    afterhours::input::register_update_systems(g_ui_systems);
+    aui::setup_with_resolution<aui::DefaultAction>(
+        g_ui_systems,
+        afterhours::window_manager::Resolution{.width = width, .height = height},
+        std::make_unique<ActiveScreenBridge>());
+    aui::register_render_systems<aui::DefaultAction>(g_ui_systems);
+    aui::UICollectionHolder::get().collection.merge_entity_arrays();
+    g_ui_host_collection.merge_entity_arrays();
+
+    g_initialized = true;
+    sync_theme();
+}
+
+void on_resize(int width, int height) {
+    if (!g_initialized) return;
+    afterhours::EntityHelper::ScopedCollection guard(g_ui_host_collection);
+    if (auto* pcr = afterhours::EntityHelper::get_singleton_cmp<
+            afterhours::window_manager::ProvidesCurrentResolution>()) {
+        pcr->current_resolution.width = width;
+        pcr->current_resolution.height = height;
+    }
+}
+
+void run_screen(float dt,
+                std::function<void(afterhours::Entity&, Context&)> build_fn) {
+    if (!g_initialized) {
+        init(WIN_W(), WIN_H());
+    }
+
+    // Bridge scheduled clicks from bypass_helper into afterhours' injector.
+    afterhours::testing::input_injector::inject_scheduled_click();
+    const bool prev_test_mode =
+        afterhours::testing::test_input::detail::test_mode;
+    if (afterhours::testing::input_injector::detail::mouse.active) {
+        afterhours::testing::test_input::detail::test_mode = true;
+    }
+
+    {
+        afterhours::EntityHelper::ScopedCollection guard(g_ui_host_collection);
+        g_ui_host_collection.merge_entity_arrays();
+        aui::UICollectionHolder::get().collection.merge_entity_arrays();
+        g_active_builder = std::move(build_fn);
+        g_ui_systems.tick(g_ui_host_collection.get_entities_for_mod(), dt);
+        g_ui_systems.render(g_ui_host_collection.get_entities_for_mod(), dt);
+        g_active_builder = nullptr;
+        g_ui_host_collection.cleanup();
+    }
+
+    afterhours::testing::test_input::detail::test_mode = prev_test_mode;
+    afterhours::testing::input_injector::release_scheduled_click();
+}
+
+bool svg_button(Context& ctx, afterhours::Entity& parent, int id,
+                const raylib::Rectangle& rect, const std::string& label,
+                bool transparent) {
+    const float font_px = std::clamp(rect.height * 0.62f, 16.f, 44.f);
+    auto cfg = imm::ComponentConfig{}
+                   .with_label(label)
+                   .with_absolute_position(rect.x, rect.y)
+                   .with_size(aui::ComponentSize{aui::pixels(rect.width),
+                                                 aui::pixels(rect.height)})
+                   .with_font(aui::UIComponent::DEFAULT_FONT, font_px)
+                   .with_alignment(aui::TextAlignment::Center)
+                   .with_roundness(0.25f)
+                   .with_custom_text_color(to_ah_color(g_theme_font));
+    if (transparent) {
+        cfg.with_transparent_bg();
+    } else {
+        cfg.with_color_usage(aui::Theme::Usage::Primary)
+            .with_custom_hover_bg(to_ah_color(g_theme_secondary));
+    }
+    auto res = imm::button(ctx, imm::mk(parent, id), cfg);
+    return static_cast<bool>(res);
+}
+
+void svg_text(Context& ctx, afterhours::Entity& parent, int id,
+              const raylib::Rectangle& rect, const std::string& label,
+              float font_size_px) {
+    const float font_px = font_size_px > 0.f
+                              ? font_size_px
+                              : std::clamp(rect.height * 0.55f, 18.f, 56.f);
+    auto cfg = imm::ComponentConfig{}
+                   .with_label(label)
+                   .with_absolute_position(rect.x, rect.y)
+                   .with_size(aui::ComponentSize{aui::pixels(rect.width),
+                                                 aui::pixels(rect.height)})
+                   .with_font(aui::UIComponent::DEFAULT_FONT, font_px)
+                   .with_alignment(aui::TextAlignment::Left)
+                   .with_transparent_bg()
+                   .with_custom_text_color(to_ah_color(g_theme_font));
+    imm::div(ctx, imm::mk(parent, id), cfg);
+}
+
+}  // namespace afterhours_ui

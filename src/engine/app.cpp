@@ -20,6 +20,7 @@
 #include "settings.h"
 #include "statemanager.h"
 #include "simulated_input/simulated_input.h"
+#include "ui/afterhours_ui.h"
 
 // Layered input system
 #include "../game_actions.h"
@@ -313,6 +314,7 @@ void App::update(float dt) {
             __WIN_H = height;
 
             afterhours::graphics::resize_render_target(width, height);
+            afterhours_ui::on_resize(width, height);
         }
     }
 

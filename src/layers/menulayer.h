@@ -3,19 +3,18 @@
 #include "../engine.h"
 #include "../engine/app.h"
 #include "../engine/svg_renderer.h"
+#include "../engine/ui/afterhours_ui.h"
 #include "../engine/ui/sound.h"
+#include "../engine/ui/theme.h"
 #include "../engine/util.h"
 #include "../external_include.h"
 #include "../local_ui.h"
 
 struct MenuLayer : public Layer {
     SVGRenderer svg;
-    std::shared_ptr<ui::UIContext> ui_context;
 
     MenuLayer()
-        : Layer(strings::menu::MENU),
-          svg(SVGRenderer("main_menu")),
-          ui_context(std::make_shared<ui::UIContext>()) {}
+        : Layer(strings::menu::MENU), svg(SVGRenderer("main_menu")) {}
 
     virtual ~MenuLayer() {}
 
@@ -34,40 +33,54 @@ struct MenuLayer : public Layer {
     virtual void onDraw(float dt) override {
         if (MenuState::get().is_not(menu::State::Root)) return;
         ext::clear_background(ui::UI_THEME.background);
-        using namespace ui;
-
-        begin(ui_context, dt);
 
         svg.draw_background();
 
-        svg.text("Title", TranslatableString(strings::GAME_NAME));
+        afterhours_ui::run_screen(
+            dt, [&](afterhours::Entity& root, afterhours_ui::Context& ctx) {
+                afterhours_ui::svg_text(
+                    ctx, root, 1, svg.rect("Title"),
+                    translation_lookup(TranslatableString(strings::GAME_NAME)),
+                    52.f);
 
-        if (svg.button("PlayButton", TranslatableString(strings::i18n::Play))) {
-            MenuState::get().transition_to(menu::State::Network);
-        }
+                if (afterhours_ui::svg_button(
+                        ctx, root, 2, svg.rect("PlayButton"),
+                        translation_lookup(
+                            TranslatableString(strings::i18n::Play)))) {
+                    MenuState::get().transition_to(menu::State::Network);
+                }
 
-        if (svg.button("SettingsButton",
-                       TranslatableString(strings::i18n::Settings))) {
-            MenuState::get().transition_to(menu::State::Settings);
-        }
+                if (afterhours_ui::svg_button(
+                        ctx, root, 3, svg.rect("SettingsButton"),
+                        translation_lookup(
+                            TranslatableString(strings::i18n::Settings)))) {
+                    MenuState::get().transition_to(menu::State::Settings);
+                }
 
-        if (svg.button("AboutButton",
-                       TranslatableString(strings::i18n::About))) {
-            MenuState::get().transition_to(menu::State::About);
-        }
+                if (afterhours_ui::svg_button(
+                        ctx, root, 4, svg.rect("AboutButton"),
+                        translation_lookup(
+                            TranslatableString(strings::i18n::About)))) {
+                    MenuState::get().transition_to(menu::State::About);
+                }
 
-        if (svg.button("ExitButton", TranslatableString(strings::i18n::Exit))) {
-            App::get().close();
-        }
+                if (afterhours_ui::svg_button(
+                        ctx, root, 5, svg.rect("ExitButton"),
+                        translation_lookup(
+                            TranslatableString(strings::i18n::Exit)))) {
+                    App::get().close();
+                }
 
-        if (svg.button("discord", NO_TRANSLATE(""))) {
-            util::open_url(strings::urls::DISCORD);
-        }
+                if (afterhours_ui::svg_button(ctx, root, 6, svg.rect("discord"),
+                                              "", /*transparent=*/true)) {
+                    util::open_url(strings::urls::DISCORD);
+                }
 
-        if (svg.button("itch-white", NO_TRANSLATE(""))) {
-            util::open_url(strings::urls::ITCH);
-        }
-
-        end();
+                if (afterhours_ui::svg_button(ctx, root, 7,
+                                              svg.rect("itch-white"), "",
+                                              /*transparent=*/true)) {
+                    util::open_url(strings::urls::ITCH);
+                }
+            });
     }
 };
