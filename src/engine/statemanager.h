@@ -193,8 +193,14 @@ struct GameState : public StateManager2<game::State> {
                        to == game::State::LoadSaveRoom ||
                        to == game::State::Paused;
             case game::State::InGame:
+                // The lobby trigger areas are physically reachable
+                // from InGame (the lobby building is not unloaded), so
+                // entering the ModelTest museum from there must be
+                // legal too; previously this warned and relied on
+                // transition_to() applying the state anyway.
                 return to == game::State::Lobby ||
-                       to == game::State::Paused;
+                       to == game::State::Paused ||
+                       to == game::State::ModelTest;
             case game::State::ModelTest:
                 return to == game::State::Lobby ||
                        to == game::State::InGame;

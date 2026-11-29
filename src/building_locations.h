@@ -77,10 +77,17 @@ struct Building {
     }
 };
 
+// Height 60 (not 50): the museum layout in
+// Map::generate_model_test_map() runs 29 tiles south of its centre
+// (10 rows plus blank separator rows). With a 50-tall building the
+// last two drink rows spawned outside the building, so
+// cleanup_entities_in_building() on exit never deleted them and
+// any building-bounds query missed them. Centre (115, -30) puts
+// the first row at z=-35 and the last at z=-59, inside with margin.
 const Building MODEL_TEST_BUILDING =  //
     Building()
         .set_id(BuildingType::ModelTest)
-        .set_area({100.f, -50.f, 30.f, 50.f});
+        .set_area({100.f, -60.f, 30.f, 60.f});
 
 const Building LOBBY_BUILDING =  //
     Building().set_id(BuildingType::Lobby).set_area({25.f, 5.f, 15.f, 15.f});

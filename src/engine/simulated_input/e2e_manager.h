@@ -29,6 +29,8 @@
 #include "../../components/is_floor_marker.h"
 #include "../../components/is_store_spawned.h"
 #include "../../components/is_trigger_area.h"
+#include "../../components/model_renderer.h"
+#include "../../building_locations.h"
 #include "../../entities/entity_query.h"
 #include "../../globals.h"
 #include "../../network/network.h"
@@ -199,6 +201,32 @@ EvalResult eval_expect(testing::PendingE2ECommand& cmd) {
         }
         if (apply_op(op, actual, expected)) return passed();
         return mismatch("expected " + cmd.args[0] + " count " + op + " " +
+                        std::to_string(expected) + " but was " +
+                        std::to_string(actual));
+    }
+    if (cmd.name == "expect_modeltest") {
+        // Top-level museum exhibits in the ModelTest building:
+        // furniture (CanHoldItem) plus the two held-item-less
+        // exhibits, Face and Vomit. Held drinks/items on tables
+        // and the BackToLobby trigger area are not counted.
+        std::string op;
+        long expected = 0;
+        if (!parse_op_count(cmd.args, 0, op, expected))
+            return malformed("expect_modeltest requires [op] <count>");
+        long actual = 0;
+        RefEntities ents = EQ().getAllInRange(MODEL_TEST_BUILDING.min(),
+                                             MODEL_TEST_BUILDING.max());
+        for (Entity& e : ents) {
+            // Face has no CanHoldItem; FastForward removes its
+            // CanHoldItem in make_fast_forward().
+            if (!e.is_missing<CanHoldItem>() ||
+                e.hasTag(EntityType::Face) ||
+                e.hasTag(EntityType::Vomit) ||
+                e.hasTag(EntityType::FastForward))
+                actual++;
+        }
+        if (apply_op(op, actual, expected)) return passed();
+        return mismatch("expected modeltest exhibits " + op + " " +
                         std::to_string(expected) + " but was " +
                         std::to_string(actual));
     }
@@ -423,6 +451,7 @@ struct WalkState {
     vec2 target{0.f, 0.f};
     float elapsed = 0.f;
     float timeout_s = 30.f;
+    float arrival_radius = 0.45f;
     int line = -1;
 };
 WalkState walk_state;
@@ -492,6 +521,7 @@ void register_custom_commands(afterhours::SystemManager& sm) {
     testing::register_command(sm, "expect_day", expect);
     testing::register_command(sm, "expect_phase", expect);
     testing::register_command(sm, "expect_entity", expect);
+    testing::register_command(sm, "expect_modeltest", expect);
     testing::register_command(sm, "expect_order", expect);
     testing::register_command(sm, "expect_served", expect);
     testing::register_command(sm, "expect_money", expect);
@@ -506,7 +536,8 @@ void register_custom_commands(afterhours::SystemManager& sm) {
     testing::register_command(
         sm, "walk_to", [](testing::PendingE2ECommand& cmd) {
             if (cmd.args.size() < 2) {
-                cmd.fail("walk_to requires <x> <z> [timeout_s]");
+                cmd.fail("walk_to requires <x> <z> [timeout_s] "
+                         "[arrival_radius]");
                 return;
             }
             if (!walk_state.running || walk_state.line != cmd.line_number) {
@@ -518,9 +549,21 @@ void register_custom_commands(afterhours::SystemManager& sm) {
                     return;
                 }
                 walk_state.timeout_s = 3600.f;
+                walk_state.arrival_radius = 0.45f;
                 if (cmd.args.size() >= 3) {
                     try {
                         walk_state.timeout_s = std::stof(cmd.args[2]);
+                    } catch (...) {
+                    }
+                }
+                // Optional arrival radius: collision can hold the
+                // player ~0.5-1.0 tiles short of a point in a 1-tile
+                // corridor between furniture rows; a 1.0 radius still
+                // frames the exhibit for a screenshot.
+                if (cmd.args.size() >= 4) {
+                    try {
+                        walk_state.arrival_radius =
+                            std::stof(cmd.args[3]);
                     } catch (...) {
                     }
                 }
@@ -540,7 +583,7 @@ void register_custom_commands(afterhours::SystemManager& sm) {
             float dx = walk_state.target.x - pos.x;
             float dz = walk_state.target.y - pos.y;
             float dist = std::sqrt(dx * dx + dz * dz);
-            if (dist < 0.45f) {
+            if (dist < walk_state.arrival_radius) {
                 release_move_keys();
                 walk_state.running = false;
                 log_info("e2e: walk_to arrived at ({:.1f}, {:.1f})", pos.x,
@@ -853,6 +896,38 @@ void register_diagnostics(afterhours::SystemManager& sm) {
             fmt::print(stderr, "dump: FastForward at ({:.1f}, {:.1f})\n",
                        pos.x, pos.y);
         }
+        cmd.consume();
+    });
+
+    testing::register_command(sm, "dump_modeltest",
+                              [](testing::PendingE2ECommand& cmd) {
+        // Manifest of what the museum actually spawned, for auditing
+        // against the layout in Map::generate_model_test_map(): one
+        // line per entity in the building, in spawn order, with the
+        // model it will render (or `box` for the coloured-box fallback).
+        RefEntities ents = EQ().getAllInRange(MODEL_TEST_BUILDING.min(),
+                                             MODEL_TEST_BUILDING.max());
+        for (Entity& e : ents) {
+            vec2 pos = e.get<Transform>().as2();
+            std::string label = "Unknown";
+            for (size_t i = 0; i < magic_enum::enum_count<EntityType>(); i++) {
+                EntityType t = magic_enum::enum_value<EntityType>(i);
+                if (e.hasTag(t)) {
+                    label = std::string(magic_enum::enum_name(t));
+                    break;
+                }
+            }
+            std::string model = "box";
+            if (!e.is_missing<ModelRenderer>()) {
+                const ModelRenderer& r = e.get<ModelRenderer>();
+                model = r.exists() ? ("model:" + r.name())
+                                   : ("missing-info:" + r.name());
+            }
+            fmt::print(stderr, "modeltest: {} at ({:.1f}, {:.1f}) {}\n",
+                       label, pos.x, pos.y, model);
+        }
+        fmt::print(stderr, "modeltest: total {} entities in building\n",
+                   static_cast<int>(ents.size()));
         cmd.consume();
     });
 

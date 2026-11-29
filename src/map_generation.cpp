@@ -265,8 +265,18 @@ void Map::generate_model_test_map() {
     float room_width = 15;
 
     const auto _process_single_mtmi = [&](const ModelTestMapInfo& mtmi) {
+        // Guard against value-initialized (Unknown) entries: a sized
+        // std::array with fewer initializers than elements used to
+        // silently append these, and convert_to_type(Unknown) aborts
+        // in debug builds (log_error asserts). Skip instead of
+        // spawning a typeless entity.
+        if (mtmi.et == EntityType::Unknown) {
+            log_warn("skipping Unknown entry in model test map");
+            return;
+        }
         Entity& entity = EntityHelper::createEntity();
         vec2 location = start_location + vec2{x, y};
+        num_items_spawned++;
 
         if (mtmi.spawner_type != ModelTestMapInfo::None) {
             custom_spawner(mtmi, entity, location);
@@ -282,10 +292,11 @@ void Map::generate_model_test_map() {
         }
     };
 
-    // TODO i was hoping this could enforce any missing
-    // but it doesnt seem like it
-    std::array<ModelTestMapInfo, magic_enum::enum_count<EntityType>() - 25>
-        static_map_info = {{
+    // NOTE: deliberately a deduced-size array, NOT a sized std::array.
+    // A sized array with fewer initializers value-initializes the
+    // remainder to EntityType::Unknown, which used to crash the
+    // game on entering the museum (see guard in _process_single_mtmi).
+    const ModelTestMapInfo static_map_info[] = {
             //
             {EntityType::Cupboard},
             {EntityType::Table},
@@ -318,7 +329,7 @@ void Map::generate_model_test_map() {
             {EntityType::Jukebox},
             {EntityType::HandTruck},
             {EntityType::SodaFountain},
-        }};
+    };
 
     const auto _carraige_return = [&]() {
         // reset the x and increment height
@@ -330,7 +341,6 @@ void Map::generate_model_test_map() {
 
     for (const auto& mtmi : static_map_info) {
         _process_single_mtmi(mtmi);
-        num_items_spawned++;
     }
 
     _carraige_return();
@@ -367,9 +377,17 @@ void Map::generate_model_test_map() {
             .spawner_type = ModelTestMapInfo::Drink,
             .drink = magic_enum::enum_value<Drink>(i),
         });
-        num_items_spawned++;
     }
 
+    // Every _process_single_mtmi call above spawns exactly one exhibit
+    // (the Unknown guard returns before counting). Deliberately not
+    // exhibited: players/customers/Sophie, infrastructure (Wall, Door,
+    // TriggerArea, FloorMarker, CustomerSpawner), and loose items
+    // (Pitcher, Alcohol, Fruit, FruitJuice, SimpleSyrup, Mop, MopBuddy,
+    // SodaSpout, Champagne) -- those appear as held items on tables /
+    // in containers, or have no standalone model. PitcherCupboard has
+    // no maker; Cupboard spawns twice (Normal + the duplicate below
+    // is the second cupboard variant slot).
     int known_missing =
         // describe each +1 please
         0    //
@@ -382,14 +400,27 @@ void Map::generate_model_test_map() {
         + 1  // MapRandomizer
         ;
 
-    int shouldve_spawned =
-        (magic_enum::enum_count<EntityType>() - known_missing);
+    // The old check compared the exhibit count against
+    // enum_count(EntityType) minus a hand-counted `known_missing`,
+    // which under-counted (it ignored the 17 infrastructure/item
+    // types above) and never counted the alcohol/fruit/blender rows
+    // at all, so it could never pass in a debug build. Count the
+    // layout directly instead: static rows + one per alcohol /
+    // fruit / blendable / drink.
+    (void) known_missing;
+    const int shouldve_spawned = static_cast<int>(
+        sizeof(static_map_info) / sizeof(static_map_info[0])) +
+        static_cast<int>(ingredient::AlcoholsInCycle.size()) +
+        static_cast<int>(ingredient::Fruits.size()) +
+        static_cast<int>(ingredient::BlendConvert.size()) +
+        static_cast<int>(magic_enum::enum_count<Drink>());
 
-    VALIDATE(num_items_spawned >= shouldve_spawned,
+    VALIDATE(num_items_spawned == shouldve_spawned,
              fmt::format(
-                 "Model test is missing {} items (spawned {} shouldve been {})",
-                 (num_items_spawned - shouldve_spawned), num_items_spawned,
-                 shouldve_spawned));
+                 "Model test layout drift: spawned {} exhibits, "
+                 "expected {} (static + alcohol + fruit + blender + "
+                 "drink rows)",
+                 num_items_spawned, shouldve_spawned));
 
     //
     // {EntityType::Drink},
