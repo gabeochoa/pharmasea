@@ -59,6 +59,7 @@ struct TriggerCbOnFullProgressSystem
                 afterhours::tags::TriggerTag::TriggerFiredWhileOccupied);
         }
 
+        ita.reset_progress();
         ita.reset_cooldown();
 
         switch (ita.type) {

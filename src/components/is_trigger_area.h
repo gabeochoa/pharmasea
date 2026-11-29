@@ -78,7 +78,8 @@ struct IsTriggerArea : public BaseComponent {
                 return current_entrants >= 1 &&
                        current_entrants >= min_req_entrants();
             case EntrantsRequired::All:
-                return current_entrants >= min_req_entrants();
+                return current_entrants >= 1 &&
+                       current_entrants >= min_req_entrants();
             case EntrantsRequired::One:
                 return current_entrants == 1;
         }
@@ -126,6 +127,8 @@ struct IsTriggerArea : public BaseComponent {
         cooldown_time_max = amt;
         return *this;
     }
+
+    void reset_progress() { completion_time_passed = 0.f; }
 
     void reset_cooldown() { cooldown_time_passed = cooldown_time_max; }
 

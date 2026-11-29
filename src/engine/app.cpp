@@ -43,6 +43,8 @@ namespace {
 afterhours::ScreenTransition screen_transition;
 bool screen_transition_pending = false;
 bool last_paused_state = false;
+int screen_transition_w = 0;
+int screen_transition_h = 0;
 
 }  // namespace
 
@@ -325,16 +327,15 @@ void App::update(float dt) {
     }
 #endif
 
-    // AH-13: pause-edge detection for the screen transition. The
-    // snapshot must come from the previous frame's mainRT, so only
-    // arm it here; draw() begins it before rendering the new frame.
+    // AH-13: pause-edge detection for the screen transition. Use a snappy
+    // CrossDissolve (not FadeToBlack, which dipped the whole screen to black
+    // over the pause overlay).
     if (!use_headless && !E2E_ENABLED) {
         const bool paused = GameState::get().is(game::State::Paused);
         if (paused != last_paused_state) {
             last_paused_state = paused;
             screen_transition.set_kind(
-                paused ? afterhours::TransitionKind::FadeToBlack
-                         : afterhours::TransitionKind::CrossDissolve);
+                afterhours::TransitionKind::CrossDissolve);
             screen_transition_pending = true;
         }
     }
@@ -361,7 +362,11 @@ void App::draw(float dt) {
     // above, and to a live transition texture of the current size.
     if (screen_transition_pending && !use_headless && !E2E_ENABLED) {
         screen_transition_pending = false;
-        screen_transition.init(width, height);
+        if (screen_transition_w != width || screen_transition_h != height) {
+            screen_transition.init(width, height);
+            screen_transition_w = width;
+            screen_transition_h = height;
+        }
         screen_transition.begin(get_main_texture());
     }
 

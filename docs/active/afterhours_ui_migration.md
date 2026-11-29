@@ -13,9 +13,9 @@ Migrating pharmasea off its legacy custom immediate-mode UI (`src/engine/ui/ui.h
 - [x] `afterhours_ui` host bridge (`src/engine/ui/afterhours_ui.h/.cpp`)
 - [x] `MenuLayer` (`src/layers/menulayer.h`) — Root main menu
 - [x] `AboutLayer` (`src/layers/aboutlayer.h`) — About screen
+- [x] `PauseLayer` (`src/layers/pauselayer.h`) — Pause menu buttons (upgrade grid still uses legacy `ui::image` until migrated)
 
 ### Remaining layers
-- [ ] `PauseLayer` (`src/layers/pauselayer.h/.cpp`) — Pause menu + upgrade grid
 - [ ] `NetworkLayer` (`src/layers/networklayer.h/.cpp`) — Username text input, Host/Join, Lobby list
 - [ ] `SettingsLayer` (`src/layers/settingslayer.h/.cpp`) — Sliders, dropdowns, checkboxes, keybinding controls
 - [ ] `RoundEndReasonLayer` (`src/layers/round_end_reason_layer.h`)

@@ -69,7 +69,7 @@ struct GnsClient : public IClient {
     bool running = false;
     std::function<void(std::string)> process_message_cb;
 
-    GnsClient() {}
+    GnsClient() { callback_instance = this; }
     ~GnsClient() override;
 
     [[nodiscard]] bool is_connected() const override {

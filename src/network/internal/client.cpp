@@ -46,6 +46,9 @@ void IClient::send_leave_info_request() {
 }
 
 GnsClient::~GnsClient() {
+    if (callback_instance == this) {
+        callback_instance = nullptr;
+    }
     try {
         send_leave_info_request();
     } catch (std::exception &) {

@@ -57,6 +57,9 @@ struct ActiveScreenBridge : afterhours::System<> {
         if (!coll.has_singleton<Context>()) return;
         afterhours::Entity& root = coll.get_singleton<Context>().get();
         auto& ctx = root.get<Context>();
+        // Keep focus visible from frame 1 so keyboard/gamepad players
+        // immediately see which menu button is selected (matching legacy UI).
+        ctx.has_interacted = true;
         auto& m = afterhours::testing::input_injector::detail::mouse;
         if (m.active) {
             ctx.mouse.pos = {m.pos.x, m.pos.y};
@@ -116,6 +119,11 @@ void sync_theme() {
     theme.secondary = to_ah_color(g_theme_secondary);
     theme.accent = to_ah_color(g_theme_accent);
     theme.error = to_ah_color(g_theme_error);
+    theme.focus = to_ah_color(g_theme_accent);
+    theme.focus_ring_thickness = 3.0f;
+    theme.focus_ring_offset = 2.0f;
+    theme.focus_ring_contrast = false;
+    theme.highlight_mode = aui::HighlightMode::FollowsMostRecentInput;
     theme.roundness = 0.25f;
     theme.segments = 8;
     imm::ThemeDefaults::get().set_theme(theme);

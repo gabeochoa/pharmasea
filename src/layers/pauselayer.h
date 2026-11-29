@@ -6,6 +6,7 @@
 #include "../engine/input_helper.h"
 #include "../engine/input_utilities.h"
 #include "../engine/layer.h"
+#include "../engine/ui/afterhours_ui.h"
 #include "../engine/ui/ui.h"
 #include "../external_include.h"
 
@@ -49,9 +50,6 @@ struct BasePauseLayer : public Layer {
         // NOTE: We specifically dont clear background
         // because people are used to pause menu being an overlay
 
-        using namespace ui;
-        begin(ui_context, dt);
-
         auto window = Rectangle{0, 0, WIN_WF(), WIN_HF()};
 
         auto content = rect::tpad(window, 33);
@@ -62,32 +60,48 @@ struct BasePauseLayer : public Layer {
         auto body = rect::rpad(content, 30);
         auto upgrades = rect::lpad(content, 20);
 
-        draw_upgrades(window, upgrades);
+        // Draw upgrade icons (still using legacy ui::image/hoverable for now).
+        {
+            using namespace ui;
+            begin(ui_context, dt);
+            draw_upgrades(window, upgrades);
+            end();
+        }
 
         body = rect::rpad(body, 60);
         auto [continue_button, settings, config, quit] =
             rect::hsplit<4>(body, 20);
 
-        if (button(Widget{continue_button},
-                   TranslatableString(strings::i18n::CONTINUE))) {
-            GameState::get().go_back();
-        }
-        if (button(Widget{settings},
-                   TranslatableString(strings::i18n::Settings))) {
-            MenuState::get().transition_to(menu::State::Settings);
-        }
-
-        if (button(Widget{config}, TranslatableString(strings::i18n::QUIT))) {
-            reset_network();
-            return;
-        }
-
-        const auto debug_mode_on = globals::debug_ui_enabled();
-        if (debug_mode_on &&
-            button(Widget{quit}, NO_TRANSLATE("RELOAD CONFIGS"))) {
-            Preload::get().reload_config();
-        }
-        end();
+        afterhours_ui::run_screen(
+            dt, [&](afterhours::Entity& root, afterhours_ui::Context& ctx) {
+                if (afterhours_ui::svg_button(
+                        ctx, root, 1, continue_button,
+                        translation_lookup(
+                            TranslatableString(strings::i18n::CONTINUE)))) {
+                    GameState::get().go_back();
+                    return;
+                }
+                if (afterhours_ui::svg_button(
+                        ctx, root, 2, settings,
+                        translation_lookup(
+                            TranslatableString(strings::i18n::Settings)))) {
+                    MenuState::get().transition_to(menu::State::Settings);
+                    return;
+                }
+                if (afterhours_ui::svg_button(
+                        ctx, root, 3, config,
+                        translation_lookup(
+                            TranslatableString(strings::i18n::QUIT)))) {
+                    reset_network();
+                    return;
+                }
+                const auto debug_mode_on = globals::debug_ui_enabled();
+                if (debug_mode_on &&
+                    afterhours_ui::svg_button(ctx, root, 4, quit,
+                                              "RELOAD CONFIGS")) {
+                    Preload::get().reload_config();
+                }
+            });
     }
 };
 
