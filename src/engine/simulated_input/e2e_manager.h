@@ -732,6 +732,11 @@ void register_custom_commands(afterhours::SystemManager& sm) {
                                   Settings::get().load_save_file();
                                   cmd.consume();
                               });
+    testing::register_command(sm, "stop_bypass",
+                              [](testing::PendingE2ECommand& cmd) {
+                                  BYPASS_MENU = false;
+                                  cmd.consume();
+                              });
 }
 
 void register_diagnostics(afterhours::SystemManager& sm) {
