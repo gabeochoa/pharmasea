@@ -243,9 +243,12 @@ def orient(polys, p0, p1):
                                               add(mul(d, p[1]), mul(v, p[2])))))
 
 
-def cyl(p0, p1, r0, r1=None, n=10, phase=0.0, caps=True):
+def cyl(p0, p1, r0, r1=None, n=8, phase=0.0, caps=True):
     if r1 is None:
         r1 = r0
+    # Clamp excessive radial segments to keep a clean low-poly silhouette
+    # (smooth-group vertex normals make 6-8 sided cylinders read silky smooth).
+    n = min(n, 8)
     length = math.sqrt(dot(sub(p1, p0), sub(p1, p0)))
     return orient(frustum(0, length, r0, r1, n, phase, caps, caps), p0, p1)
 
@@ -336,7 +339,7 @@ class Model:
         self.UV = []
         self.I = []
 
-    def add(self, polys, color, grad=None):
+    def add(self, polys, color, grad=None, smooth_deg=55.0):
         polys = [self._dedupe(p) for p in polys]
         polys = [p for p in polys if len(p) >= 3]
         if not polys:
@@ -348,6 +351,15 @@ class Model:
         g0, g1 = grad
         span = max(1e-6, g1 - g0)
         c = centroid(allp)
+
+        # First pass: orient faces outward and collect face normals per vertex key
+        oriented = []
+        vert_normals = {}
+        cos_thresh = math.cos(math.radians(smooth_deg))
+
+        def vkey(p):
+            return (round(p[0], 4), round(p[1], 4), round(p[2], 4))
+
         for poly in polys:
             n = poly_normal(poly)
             if dot(n, n) < 1e-16:
@@ -356,11 +368,26 @@ class Model:
                 poly = list(reversed(poly))
                 n = mul(n, -1)
             fn = norm(n)
+            oriented.append((poly, fn))
+            for p in poly:
+                vert_normals.setdefault(vkey(p), []).append(fn)
+
+        # Second pass: smooth-group vertex normals (average neighboring faces
+        # meeting within smooth_deg so curved surfaces are silky smooth while
+        # 90-degree box edges and cylinder end caps stay crisp).
+        for poly, fn in oriented:
             base = len(self.P)
             for p in poly:
+                sx, sy, sz = fn
+                for other_n in vert_normals[vkey(p)]:
+                    if dot(fn, other_n) >= cos_thresh:
+                        sx += other_n[0]
+                        sy += other_n[1]
+                        sz += other_n[2]
+                vn = norm((sx, sy, sz))
                 t = max(0.0, min(1.0, (p[1] - g0) / span))
                 self.P.append(p)
-                self.N.append(fn)
+                self.N.append(vn)
                 self.UV.append(palette_uv(color, t))
             for k in range(1, len(poly) - 1):
                 self.I += [base, base + k, base + k + 1]

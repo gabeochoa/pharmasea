@@ -31,17 +31,10 @@ def _soda_spout():
 
 
 def _soda_hose():
-    """Flexible braided bar soda-gun hose segment (oriented along +z)."""
+    """Smooth low-poly bar soda hose segment (oriented along +z)."""
     m = Model("soda_hose")
-    # Dark braided rubber core cylinder lying horizontally along Z.
-    m.add(cyl((0, 0.08, -0.22), (0, 0.08, 0.22), 0.068, 0.068, 10), "black")
-    # Rounded end joints so corners/turns connect seamlessly without gaps.
-    m.add(blob((0, 0.08, -0.22), (0.072, 0.072, 0.072), jitter=0.0), "black")
-    m.add(blob((0, 0.08, 0.22), (0.072, 0.072, 0.072), jitter=0.0), "black")
-    # Ribbed stainless-steel flex-sheath rings along the hose.
-    for z in (-0.15, -0.05, 0.05, 0.15):
-        m.add(cyl((0, 0.08, z - 0.022), (0, 0.08, z + 0.022),
-                  0.078, 0.078, 10), "steel")
+    # Single smooth 6-sided charcoal rubber hose segment.
+    m.add(cyl((0, 0.08, -0.26), (0, 0.08, 0.26), 0.072, 0.072, 6), "charcoal")
     return m
 
 

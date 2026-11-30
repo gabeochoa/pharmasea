@@ -69,15 +69,15 @@
     {
       "bufferView": 0,
       "componentType": 5126,
-      "count": 900,
+      "count": 816,
       "type": "VEC3",
       "min": [
-        -0.11339091305726261,
+        -0.117,
         0.0,
         -0.117
       ],
       "max": [
-        0.11339091305726261,
+        0.117,
         0.8556140040287142,
         0.117
       ]
@@ -85,19 +85,19 @@
     {
       "bufferView": 1,
       "componentType": 5126,
-      "count": 900,
+      "count": 816,
       "type": "VEC2"
     },
     {
       "bufferView": 2,
       "componentType": 5126,
-      "count": 900,
+      "count": 816,
       "type": "VEC3"
     },
     {
       "bufferView": 3,
       "componentType": 5123,
-      "count": 1236,
+      "count": 1068,
       "type": "SCALAR"
     }
   ],
@@ -105,31 +105,31 @@
     {
       "buffer": 0,
       "byteOffset": 0,
-      "byteLength": 10800,
+      "byteLength": 9792,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteOffset": 10800,
-      "byteLength": 7200,
+      "byteOffset": 9792,
+      "byteLength": 6528,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteOffset": 18000,
-      "byteLength": 10800,
+      "byteOffset": 16320,
+      "byteLength": 9792,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteOffset": 28800,
-      "byteLength": 2472,
+      "byteOffset": 26112,
+      "byteLength": 2136,
       "target": 34963
     }
   ],
   "buffers": [
     {
-      "byteLength": 31272,
+      "byteLength": 28248,
       "uri": "champagne_open.bin"
     }
   ]

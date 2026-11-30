@@ -69,7 +69,7 @@
     {
       "bufferView": 0,
       "componentType": 5126,
-      "count": 384,
+      "count": 288,
       "type": "VEC3",
       "min": [
         -0.2,
@@ -85,19 +85,19 @@
     {
       "bufferView": 1,
       "componentType": 5126,
-      "count": 384,
+      "count": 288,
       "type": "VEC2"
     },
     {
       "bufferView": 2,
       "componentType": 5126,
-      "count": 384,
+      "count": 288,
       "type": "VEC3"
     },
     {
       "bufferView": 3,
       "componentType": 5123,
-      "count": 672,
+      "count": 480,
       "type": "SCALAR"
     }
   ],
@@ -105,31 +105,31 @@
     {
       "buffer": 0,
       "byteOffset": 0,
-      "byteLength": 4608,
+      "byteLength": 3456,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteOffset": 4608,
-      "byteLength": 3072,
+      "byteOffset": 3456,
+      "byteLength": 2304,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteOffset": 7680,
-      "byteLength": 4608,
+      "byteOffset": 5760,
+      "byteLength": 3456,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteOffset": 12288,
-      "byteLength": 1344,
+      "byteOffset": 9216,
+      "byteLength": 960,
       "target": 34963
     }
   ],
   "buffers": [
     {
-      "byteLength": 13632,
+      "byteLength": 10176,
       "uri": "beer_pitcher.bin"
     }
   ]

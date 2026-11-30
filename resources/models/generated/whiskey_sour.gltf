@@ -69,15 +69,15 @@
     {
       "bufferView": 0,
       "componentType": 5126,
-      "count": 228,
+      "count": 192,
       "type": "VEC3",
       "min": [
-        -0.13124579924873123,
+        -0.138,
         0.0,
         -0.138
       ],
       "max": [
-        0.13124579924873123,
+        0.138,
         0.35000000000000003,
         0.138
       ]
@@ -85,19 +85,19 @@
     {
       "bufferView": 1,
       "componentType": 5126,
-      "count": 228,
+      "count": 192,
       "type": "VEC2"
     },
     {
       "bufferView": 2,
       "componentType": 5126,
-      "count": 228,
+      "count": 192,
       "type": "VEC3"
     },
     {
       "bufferView": 3,
       "componentType": 5123,
-      "count": 396,
+      "count": 324,
       "type": "SCALAR"
     }
   ],
@@ -105,31 +105,31 @@
     {
       "buffer": 0,
       "byteOffset": 0,
-      "byteLength": 2736,
+      "byteLength": 2304,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteOffset": 2736,
-      "byteLength": 1824,
+      "byteOffset": 2304,
+      "byteLength": 1536,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteOffset": 4560,
-      "byteLength": 2736,
+      "byteOffset": 3840,
+      "byteLength": 2304,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteOffset": 7296,
-      "byteLength": 792,
+      "byteOffset": 6144,
+      "byteLength": 648,
       "target": 34963
     }
   ],
   "buffers": [
     {
-      "byteLength": 8088,
+      "byteLength": 6792,
       "uri": "whiskey_sour.bin"
     }
   ]

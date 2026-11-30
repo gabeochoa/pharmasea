@@ -69,35 +69,35 @@
     {
       "bufferView": 0,
       "componentType": 5126,
-      "count": 780,
+      "count": 36,
       "type": "VEC3",
       "min": [
-        -0.078,
+        -0.072,
         0.0,
-        -0.292
+        -0.26
       ],
       "max": [
-        0.078,
-        0.14836481654204398,
-        0.292
+        0.072,
+        0.12470765814495917,
+        0.26
       ]
     },
     {
       "bufferView": 1,
       "componentType": 5126,
-      "count": 780,
+      "count": 36,
       "type": "VEC2"
     },
     {
       "bufferView": 2,
       "componentType": 5126,
-      "count": 780,
+      "count": 36,
       "type": "VEC3"
     },
     {
       "bufferView": 3,
       "componentType": 5123,
-      "count": 1020,
+      "count": 60,
       "type": "SCALAR"
     }
   ],
@@ -105,31 +105,31 @@
     {
       "buffer": 0,
       "byteOffset": 0,
-      "byteLength": 9360,
+      "byteLength": 432,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteOffset": 9360,
-      "byteLength": 6240,
+      "byteOffset": 432,
+      "byteLength": 288,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteOffset": 15600,
-      "byteLength": 9360,
+      "byteOffset": 720,
+      "byteLength": 432,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteOffset": 24960,
-      "byteLength": 2040,
+      "byteOffset": 1152,
+      "byteLength": 120,
       "target": 34963
     }
   ],
   "buffers": [
     {
-      "byteLength": 27000,
+      "byteLength": 1272,
       "uri": "soda_hose.bin"
     }
   ]

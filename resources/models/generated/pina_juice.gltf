@@ -69,15 +69,15 @@
     {
       "bufferView": 0,
       "componentType": 5126,
-      "count": 204,
+      "count": 168,
       "type": "VEC3",
       "min": [
-        -0.12363734711836998,
+        -0.13,
         0.0,
         -0.13
       ],
       "max": [
-        0.12363734711836998,
+        0.13,
         0.41000000000000003,
         0.13
       ]
@@ -85,19 +85,19 @@
     {
       "bufferView": 1,
       "componentType": 5126,
-      "count": 204,
+      "count": 168,
       "type": "VEC2"
     },
     {
       "bufferView": 2,
       "componentType": 5126,
-      "count": 204,
+      "count": 168,
       "type": "VEC3"
     },
     {
       "bufferView": 3,
       "componentType": 5123,
-      "count": 360,
+      "count": 288,
       "type": "SCALAR"
     }
   ],
@@ -105,31 +105,31 @@
     {
       "buffer": 0,
       "byteOffset": 0,
-      "byteLength": 2448,
+      "byteLength": 2016,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteOffset": 2448,
-      "byteLength": 1632,
+      "byteOffset": 2016,
+      "byteLength": 1344,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteOffset": 4080,
-      "byteLength": 2448,
+      "byteOffset": 3360,
+      "byteLength": 2016,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteOffset": 6528,
-      "byteLength": 720,
+      "byteOffset": 5376,
+      "byteLength": 576,
       "target": 34963
     }
   ],
   "buffers": [
     {
-      "byteLength": 7248,
+      "byteLength": 5952,
       "uri": "pina_juice.bin"
     }
   ]

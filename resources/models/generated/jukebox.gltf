@@ -69,7 +69,7 @@
     {
       "bufferView": 0,
       "componentType": 5126,
-      "count": 954,
+      "count": 930,
       "type": "VEC3",
       "min": [
         -0.39,
@@ -85,19 +85,19 @@
     {
       "bufferView": 1,
       "componentType": 5126,
-      "count": 954,
+      "count": 930,
       "type": "VEC2"
     },
     {
       "bufferView": 2,
       "componentType": 5126,
-      "count": 954,
+      "count": 930,
       "type": "VEC3"
     },
     {
       "bufferView": 3,
       "componentType": 5123,
-      "count": 1548,
+      "count": 1500,
       "type": "SCALAR"
     }
   ],
@@ -105,31 +105,31 @@
     {
       "buffer": 0,
       "byteOffset": 0,
-      "byteLength": 11448,
+      "byteLength": 11160,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteOffset": 11448,
-      "byteLength": 7632,
+      "byteOffset": 11160,
+      "byteLength": 7440,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteOffset": 19080,
-      "byteLength": 11448,
+      "byteOffset": 18600,
+      "byteLength": 11160,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteOffset": 30528,
-      "byteLength": 3096,
+      "byteOffset": 29760,
+      "byteLength": 3000,
       "target": 34963
     }
   ],
   "buffers": [
     {
-      "byteLength": 33624,
+      "byteLength": 32760,
       "uri": "jukebox.bin"
     }
   ]

@@ -69,7 +69,7 @@
     {
       "bufferView": 0,
       "componentType": 5126,
-      "count": 720,
+      "count": 624,
       "type": "VEC3",
       "min": [
         -0.32,
@@ -85,19 +85,19 @@
     {
       "bufferView": 1,
       "componentType": 5126,
-      "count": 720,
+      "count": 624,
       "type": "VEC2"
     },
     {
       "bufferView": 2,
       "componentType": 5126,
-      "count": 720,
+      "count": 624,
       "type": "VEC3"
     },
     {
       "bufferView": 3,
       "componentType": 5123,
-      "count": 1224,
+      "count": 1032,
       "type": "SCALAR"
     }
   ],
@@ -105,31 +105,31 @@
     {
       "buffer": 0,
       "byteOffset": 0,
-      "byteLength": 8640,
+      "byteLength": 7488,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteOffset": 8640,
-      "byteLength": 5760,
+      "byteOffset": 7488,
+      "byteLength": 4992,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteOffset": 14400,
-      "byteLength": 8640,
+      "byteOffset": 12480,
+      "byteLength": 7488,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteOffset": 23040,
-      "byteLength": 2448,
+      "byteOffset": 19968,
+      "byteLength": 2064,
       "target": 34963
     }
   ],
   "buffers": [
     {
-      "byteLength": 25488,
+      "byteLength": 22032,
       "uri": "squirter.bin"
     }
   ]
