@@ -87,12 +87,21 @@ inline void inject_clicks_for_bypass(float dt) {
     }
 
     if (MenuState::get().is(menu::State::Root)) {
+        static float root_retry = 0.0f;
+        if (play_clicked) {
+            root_retry += dt;
+            if (root_retry >= 0.8f) {
+                play_clicked = false;
+                root_retry = 0.0f;
+            }
+        }
         if (!play_clicked) {
             log_info("Bypass: Clicking Play button");
             SVGRenderer svg("main_menu");
             Rectangle play_rect = svg.rect("PlayButton");
             input_injector::schedule_mouse_click_at(play_rect);
             play_clicked = true;
+            root_retry = 0.0f;
         }
         return;
     }
@@ -158,6 +167,14 @@ inline void inject_clicks_for_bypass(float dt) {
 
     if (!network_info) return;
 
+    static float net_retry = 0.0f;
+    if (username_saved && network_info->missing_username()) {
+        net_retry += dt;
+        if (net_retry >= 0.8f) {
+            username_saved = false;
+            net_retry = 0.0f;
+        }
+    }
     if (!username_saved && network_info->missing_username()) {
         if (Settings::get().data.username.empty()) {
             Settings::get().data.username = "Player";
@@ -168,8 +185,17 @@ inline void inject_clicks_for_bypass(float dt) {
         Rectangle save_rect = username_screen.rect("SaveButton");
         input_injector::schedule_mouse_click_at(save_rect);
         username_saved = true;
+        net_retry = 0.0f;
     }
 
+    if (host_clicked && !network_info->missing_username() &&
+        network_info->missing_role()) {
+        net_retry += dt;
+        if (net_retry >= 0.8f) {
+            host_clicked = false;
+            net_retry = 0.0f;
+        }
+    }
     if (!host_clicked && !network_info->missing_username() &&
         network_info->missing_role()) {
         log_info("Bypass: Clicking Host button");
@@ -178,8 +204,17 @@ inline void inject_clicks_for_bypass(float dt) {
         input_injector::schedule_mouse_click_at(host_rect);
         host_clicked = true;
         host_role_set_time = 0.0f;
+        net_retry = 0.0f;
     }
 
+    if (start_clicked && network_info->has_role() && network_info->is_host() &&
+        network_info->has_set_ip() && network_info->client) {
+        net_retry += dt;
+        if (net_retry >= 0.8f) {
+            start_clicked = false;
+            net_retry = 0.0f;
+        }
+    }
     if (!start_clicked && network_info->has_role() && network_info->is_host() &&
         network_info->has_set_ip() && network_info->client) {
         if (host_role_set_time >= 0.0f) {
@@ -196,6 +231,7 @@ inline void inject_clicks_for_bypass(float dt) {
             Rectangle start_rect = lobby_screen.rect("StartButton");
             input_injector::schedule_mouse_click_at(start_rect);
             start_clicked = true;
+            net_retry = 0.0f;
         } else {
             if (!has_connection) {
                 static float last_log = 0.0f;
