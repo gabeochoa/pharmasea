@@ -6,6 +6,8 @@
 #include "../engine/input_helper.h"
 #include "../engine/input_utilities.h"
 #include "../engine/runtime_globals.h"
+#include "../engine/ui/afterhours_ui.h"
+#include "../engine/ui/theme.h"
 #include "../network/network.h"
 
 bool SeedManagerLayer::is_user_host() {
@@ -57,53 +59,40 @@ void SeedManagerLayer::onUpdate(float) {
 }
 
 void SeedManagerLayer::draw_seed_input(float dt) {
-    using namespace ui;
-    begin(ui_context, dt);
-
     auto screen = Rectangle{0, 0, WIN_WF(), WIN_HF()};
-
     auto [_t, middle, _b] = rect::hsplit<3>(screen);
     auto [_l, popup, _r] = rect::vsplit<3>(middle);
+    auto [label, tf, buttons] = rect::hsplit<3>(popup, 20);
+    auto [randomize, select] = rect::vsplit<2>(rect::vpad(buttons, 10), 20);
 
-    if (auto windowresult = window(Widget{popup, -10}); windowresult) {
-        int z_index = windowresult.as<int>();
-        auto [label, tf, buttons] = rect::hsplit<3>(popup, 20);
+    bool do_randomize = false;
+    bool do_save = false;
 
-        text(Widget{label, windowresult.as<int>()},
-             TranslatableString("Enter Seed:"));
+    afterhours_ui::run_screen(
+        dt, [&](afterhours::Entity& root, afterhours_ui::Context& ctx) {
+            afterhours_ui::panel(ctx, root, 701, popup,
+                                 ui::UI_THEME.background);
+            afterhours_ui::svg_text(ctx, root, 702, label, "Enter Seed:", 24.f);
+            afterhours_ui::text_input(ctx, root, 703, tf, tempSeed,
+                                      network::MAX_NAME_LENGTH);
+            if (afterhours_ui::svg_button(ctx, root, 704, randomize,
+                                          "Randomize")) {
+                do_randomize = true;
+            }
+            if (afterhours_ui::svg_button(ctx, root, 705, select,
+                                          "Save Seed")) {
+                do_save = true;
+            }
+        });
 
-        if (auto result = textfield(
-                Widget{tf, z_index},
-                TextfieldData{tempSeed,
-                              [](const std::string& content) {
-                                  // TODO add max seed length
-                                  if (content.size() >=
-                                      network::MAX_NAME_LENGTH)
-                                      return TextfieldValidationDecisionFlag::
-                                          StopNewInput;
-                                  return TextfieldValidationDecisionFlag::Valid;
-                              }});
-            result) {
-            tempSeed = (result.as<std::string>());
-        }
-
-        auto [_b1, randomize, _b2, select, _b3] = rect::vsplit<5>(buttons, 20);
-
-        if (button(Widget{randomize, z_index}, TranslatableString("Randomize"),
-                   true)) {
-            const auto name = get_random_name_rot13();
-            network_info->send_updated_seed(name);
-            map_ptr->showSeedInputBox = false;
-        }
-
-        if (button(Widget{select, z_index}, TranslatableString("Save Seed"),
-                   true)) {
-            network_info->send_updated_seed(tempSeed);
-            map_ptr->showSeedInputBox = false;
-        }
+    if (do_randomize) {
+        const auto name = get_random_name_rot13();
+        network_info->send_updated_seed(name);
+        map_ptr->showSeedInputBox = false;
+    } else if (do_save) {
+        network_info->send_updated_seed(tempSeed);
+        map_ptr->showSeedInputBox = false;
     }
-
-    end();
 }
 
 void SeedManagerLayer::draw_minimap(float dt) {

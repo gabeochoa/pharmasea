@@ -23,6 +23,11 @@ struct RecipeBookLayer : public BaseGameRendererLayer {
     virtual bool shouldSkipRender() override { return !shouldRender(); }
     bool shouldRender() { return should_show_recipes; }
 
+    virtual void onDraw(float dt) override {
+        if (!baseShouldRender()) return;
+        onDrawUI(dt);
+    }
+
     void handleInput() {
         if (GameState::get().is_not(game::State::InGame)) return;
 

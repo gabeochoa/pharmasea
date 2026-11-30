@@ -19,9 +19,11 @@ Migrating pharmasea off its legacy custom immediate-mode UI (`src/engine/ui/ui.h
 - [x] `DebugSettingsLayer` (`src/layers/debug_settings.h`) — Debug checkboxes & game-state dropdown
 - [x] `SettingsLayer` (`src/layers/settingslayer.h/.cpp`) — Base settings (sliders, dropdowns, checkboxes) + footer buttons (keybind capture columns blocked on G-M06)
 - [x] `NetworkLayer` (`src/layers/networklayer.h/.cpp`) — Username text_input, Role selector, Lobby, Join IP input
+- [x] `GameDebugLayer` (`src/layers/gamedebuglayer.cpp`) — Debug state/player/round info overlay
+- [x] `RecipeBookLayer` (`src/layers/recipe_book_layer.h/.cpp`) — Recipe pages + drink atlas icon
+- [x] `SeedManagerLayer` (`src/layers/seedmanagerlayer.cpp`) — Seed popup modal (panel + text_input + Randomize/Save buttons)
 
 ### Remaining layers
-- [ ] `RecipeBookLayer` (`src/layers/recipe_book_layer.h/.cpp`)
-- [ ] `SeedManagerLayer` (`src/layers/seedmanagerlayer.h/.cpp`)
-- [ ] `UITestLayer` (`src/layers/uitestlayer.h`) — remove once legacy `ui::` is retired
+- [ ] `UITestLayer` (`src/layers/uitestlayer.h`) — dev-only test layer, remove once legacy `ui::` is retired
+- [ ] `ui_rendering_system.cpp` — in-game HUD (`render_round_timer`, `render_store`, `render_animated_transactions`)
 - [ ] Delete legacy `src/engine/ui/{ui.h,ui.cpp,focus.h,ui_context.h,ui_internal.h,ui_input_manager.h,ui_render_textures.h,autolayout.h,callback_registry.h,element_result.h,state.h,widget.h}` once all layers above are migrated.

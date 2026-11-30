@@ -57,6 +57,10 @@ void label_box(Context& ctx, afterhours::Entity& parent, int id,
                const raylib::Rectangle& rect, const std::string& label,
                float font_size_px = 0.f);
 
+// Solid rounded background panel.
+void panel(Context& ctx, afterhours::Entity& parent, int id,
+           const raylib::Rectangle& rect, raylib::Color bg);
+
 bool checkbox(Context& ctx, afterhours::Entity& parent, int id,
               const raylib::Rectangle& rect, bool& value);
 

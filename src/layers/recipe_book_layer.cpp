@@ -5,9 +5,13 @@
 #include "../components/is_progression_manager.h"
 #include "../dataclass/ingredient.h"
 #include "../engine/input_utilities.h"
+#include "../engine/ui/afterhours_ui.h"
+#include "../engine/ui/theme.h"
 #include "../entities/entity_helper.h"
 #include "../entities/entity_query.h"
 #include "../libraries/recipe_library.h"
+#include "../libraries/texture_atlas.h"
+#include "../libraries/texture_library.h"
 #include "base_game_renderer.h"
 
 OptEntity get_ipm_entity() {
@@ -42,9 +46,7 @@ Drink get_drink_for_selected_id(int selected_recipe) {
     return magic_enum::enum_value<Drink>(drink_index);
 }
 
-void RecipeBookLayer::onDrawUI(float) {
-    using namespace ui;
-
+void RecipeBookLayer::onDrawUI(float dt) {
     const auto window = Rectangle{0, 0, WIN_WF(), WIN_HF()};
     auto content = rect::tpad(window, 50);
     content = rect::lpad(content, 0);
@@ -62,42 +64,54 @@ void RecipeBookLayer::onDrawUI(float) {
     right = rect::rpad(right, 90);
     right = rect::bpad(right, 90);
 
+    // Gather game-world recipe data before entering afterhours_ui's
+    // ScopedCollection (G-M10).
     Drink drink = get_drink_for_selected_id(selected_recipe);
-
-    div(Widget{content}, ui::theme::Background);
-
-    image(Widget{left}, get_icon_name_for_drink(drink));
-
-    div(Widget{right}, ui::theme::Secondary);
-
-    auto title = rect::bpad(right, 20);
-    title = rect::lpad(title, 5);
-
-    auto description = rect::tpad(right, 20);
-    description = rect::lpad(description, 10);
-
-    text(Widget{title}, TODO_TRANSLATE(get_string_for_drink(drink),
-                                       TodoReason::SubjectToChange));
-
-    // TODO we dont have a static max ingredients
-    const auto igs = rect::hsplit<MAX_VISIBLE_IGS>(description);
-
+    const std::string icon_name = get_icon_name_for_drink(drink);
+    const std::string drink_title = get_string_for_drink(drink);
+    const int total_recipes = num_recipes();
+    std::vector<std::string> ing_names;
     auto ingredients = get_recipe_for_drink(drink);
-    int i = 0;
-
     bitset_utils::for_each_enabled_bit(ingredients, [&](size_t bit) {
-        if (i > MAX_VISIBLE_IGS) return bitset_utils::ForEachFlow::Break;
+        if (static_cast<int>(ing_names.size()) >= MAX_VISIBLE_IGS)
+            return bitset_utils::ForEachFlow::Break;
         Ingredient ig = magic_enum::enum_value<Ingredient>(bit);
-        text(Widget{igs[i]}, TODO_TRANSLATE(get_string_for_ingredient(ig),
-                                            TodoReason::SubjectToChange));
-        i++;
+        ing_names.push_back(get_string_for_ingredient(ig));
         return bitset_utils::ForEachFlow::NormalFlow;
     });
 
-    auto index = rect::tpad(content, 80);
-    index = rect::lpad(index, 10);
-    index = rect::rpad(index, 20);
+    auto title = rect::bpad(right, 20);
+    title = rect::lpad(title, 5);
+    auto description = rect::tpad(right, 20);
+    description = rect::lpad(description, 10);
+    const auto igs = rect::hsplit<MAX_VISIBLE_IGS>(description);
 
-    text(Widget{index}, NO_TRANSLATE(fmt::format("{:2}/{}", selected_recipe + 1,
-                                                 num_recipes())));
+    auto index_rect = rect::tpad(content, 80);
+    index_rect = rect::lpad(index_rect, 10);
+    index_rect = rect::rpad(index_rect, 20);
+    const std::string page_str =
+        fmt::format("{:2}/{}", selected_recipe + 1, total_recipes);
+
+    afterhours_ui::run_screen(
+        dt, [&](afterhours::Entity& root, afterhours_ui::Context& ctx) {
+            afterhours_ui::panel(ctx, root, 601, content,
+                                 ui::UI_THEME.background);
+            afterhours_ui::panel(ctx, root, 602, right, ui::UI_THEME.secondary);
+            afterhours_ui::svg_text(ctx, root, 603, title, drink_title, 26.f);
+            for (size_t i = 0; i < ing_names.size(); i++) {
+                afterhours_ui::svg_text(ctx, root, 610 + static_cast<int>(i),
+                                        igs[i], ing_names[i], 20.f);
+            }
+            afterhours_ui::svg_text(ctx, root, 604, index_rect, page_str, 20.f);
+        });
+
+    // Draw drink icon from drinks_atlas over the left panel.
+    if (TextureAtlasLibrary::get().contains("drinks_atlas")) {
+        const auto& atlas = TextureAtlasLibrary::get().get("drinks_atlas");
+        if (atlas.contains(icon_name)) {
+            raylib::DrawTexturePro(atlas.texture,
+                                   atlas.get_source_rect(icon_name), left,
+                                   {0, 0}, 0.f, raylib::WHITE);
+        }
+    }
 }

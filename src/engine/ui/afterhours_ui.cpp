@@ -273,6 +273,17 @@ void label_box(Context& ctx, afterhours::Entity& parent, int id,
     imm::div(ctx, imm::mk(parent, id), cfg);
 }
 
+void panel(Context& ctx, afterhours::Entity& parent, int id,
+           const raylib::Rectangle& rect, raylib::Color bg) {
+    auto cfg = imm::ComponentConfig{}
+                   .with_absolute_position(rect.x, rect.y)
+                   .with_size(aui::ComponentSize{aui::pixels(rect.width),
+                                                 aui::pixels(rect.height)})
+                   .with_custom_background(to_ah_color(bg))
+                   .with_roundness(0.15f);
+    imm::div(ctx, imm::mk(parent, id), cfg);
+}
+
 bool checkbox(Context& ctx, afterhours::Entity& parent, int id,
               const raylib::Rectangle& rect, bool& value) {
     const float font_px = std::clamp(rect.height * 0.6f, 16.f, 36.f);
