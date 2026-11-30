@@ -21,6 +21,7 @@ kanban-plugin: basic
 
 ## priority fixes (bugs)
 
+- [ ] `RoundEndReasonLayer` right-hand countdown pill `(X.X)` overlaps `ping local` in the top-right HUD (`src/layers/round_end_reason_layer.h`)
 - [ ] mojito model is big square
 - [ ] mai tai has no model
 - [ ] pathfinding crashes when rendering the waiting queue (disabled for now)

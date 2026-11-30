@@ -24,6 +24,8 @@
 #include "../../components/has_load_save_mode.h"
 #include "../../components/is_ai_controlled.h"
 #include "../../components/is_bank.h"
+#include "../../components/is_progression_manager.h"
+#include "../../components/is_round_settings_manager.h"
 #include "../../components/is_customer.h"
 #include "../../components/is_drink.h"
 #include "../../components/is_floor_marker.h"
@@ -323,6 +325,31 @@ EvalResult eval_expect(testing::PendingE2ECommand& cmd) {
                         std::to_string(expected) + " but was " +
                         std::to_string(actual));
     }
+    if (cmd.name == "expect_drinks" || cmd.name == "expect_upgrades") {
+        std::string op;
+        long expected = 0;
+        if (!parse_op_count(cmd.args, 0, op, expected))
+            return malformed(cmd.name + " requires [op] <count>");
+        OptEntity sophie = EQ().whereType(EntityType::Sophie).gen_first();
+        if (!sophie.valid()) return mismatch("no Sophie entity");
+        long actual = 0;
+        if (cmd.name == "expect_drinks") {
+            if (!sophie->has<IsProgressionManager>())
+                return mismatch("Sophie missing IsProgressionManager");
+            actual = static_cast<long>(
+                sophie->get<IsProgressionManager>().enabled_drinks().count());
+        } else {
+            if (!sophie->has<IsRoundSettingsManager>())
+                return mismatch("Sophie missing IsRoundSettingsManager");
+            actual = static_cast<long>(
+                sophie->get<IsRoundSettingsManager>()
+                    .config.num_unique_upgrades_unlocked());
+        }
+        if (apply_op(op, actual, expected)) return passed();
+        return mismatch("expected " + cmd.name + " " + op + " " +
+                        std::to_string(expected) + " but was " +
+                        std::to_string(actual));
+    }
     if (cmd.name == "expect_money" || cmd.name == "expect_cart" ||
         cmd.name == "expect_withdrawals") {
         std::string op;
@@ -567,6 +594,8 @@ void register_custom_commands(afterhours::SystemManager& sm) {
     testing::register_command(sm, "expect_models_loaded", expect);
     testing::register_command(sm, "expect_order", expect);
     testing::register_command(sm, "expect_served", expect);
+    testing::register_command(sm, "expect_drinks", expect);
+    testing::register_command(sm, "expect_upgrades", expect);
     testing::register_command(sm, "expect_money", expect);
     testing::register_command(sm, "expect_cart", expect);
     testing::register_command(sm, "expect_withdrawals", expect);

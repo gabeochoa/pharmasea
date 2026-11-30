@@ -1,0 +1,160 @@
+# @slow
+# Test: full multi-round playable loop including serving all customers AND
+# choosing both a Drink unlock and an Upgrade in the Progression room.
+#
+# Flow:
+# 1. Start Game -> Day 0 (1 drink unlocked, 0 upgrades)
+# 2. Fast-forward Day 0 -> Night 1 (unlocks Drink progression room)
+# 3. Serve EVERY Night 1 customer (both Cokes) -> verify served >= 2 & money >= 5
+# 4. Fast-forward Night 1 -> Day 1 (all customers leave, bar closes)
+# 5. Walk into Progression building -> choose Option 1 (new Drink) ->
+#    verify teleport back to Bar and enabled_drinks >= 2
+# 6. Fast-forward Day 1 -> Night 2 -> Day 2 (unlocks Upgrade progression room)
+# 7. Walk into Progression building -> choose Option 1 (Upgrade) ->
+#    verify teleport back to Bar and selected_upgrades >= 1
+
+wait_until 120 expect_game_state InGame
+wait_until 30 expect_phase day
+wait_until 10 expect_day 0
+wait_until 10 expect_drinks == 1
+wait_until 10 expect_upgrades == 0
+
+# Enable debug fast-forward and walk to FastForward hourglass (4, 3)
+key BACKSLASH
+wait_until 10 expect_debug true
+wait_until 30 walk_to 0 4
+wait_until 20 walk_to 4 4
+wait_until 20 walk_to 4 3
+wait_until 120 ffwd_phase night
+
+# Walk into the bar behind the register
+wait_until 20 walk_to 4 4
+wait_until 20 walk_to 0 4
+wait_until 20 walk_to -3 2
+wait_until 20 walk_to -6 1
+wait_until 20 walk_to -10 0
+wait_until 20 walk_to -10 -1
+wait_until 120 expect_order Ordering >= 1
+
+# --- Serve Customer #1 (Coke) ---
+wait 2
+hold_key W
+wait_frames 4
+release_key W
+key SPACE
+wait 2
+
+wait_until 30 walk_to -9 3
+wait 2
+hold_key S
+wait_frames 4
+release_key S
+key SPACE
+wait 2
+
+wait_until 20 walk_to -11 0
+wait_until 20 walk_to -11 -1
+wait 2
+hold_key W
+wait_frames 4
+release_key W
+key SPACE
+wait 2
+
+wait_until 30 walk_to -9 3
+wait 2
+hold_key S
+wait_frames 4
+release_key S
+hold_key R
+wait 5
+release_key R
+wait 2
+
+# Return spout
+wait_until 20 walk_to -11 0
+wait_until 20 walk_to -11 -1
+wait 2
+hold_key W
+wait_frames 4
+release_key W
+key SPACE
+wait 2
+
+# --- Serve Customer #2 (Coke) ---
+wait_until 20 walk_to -10 0
+wait_until 20 walk_to -10 -1
+wait 2
+hold_key W
+wait_frames 4
+release_key W
+key SPACE
+wait 2
+
+wait_until 30 walk_to -9 3
+wait 2
+hold_key S
+wait_frames 4
+release_key S
+key SPACE
+wait 2
+
+wait_until 20 walk_to -11 0
+wait_until 20 walk_to -11 -1
+wait 2
+hold_key W
+wait_frames 4
+release_key W
+key SPACE
+wait 2
+
+wait_until 30 walk_to -9 3
+wait 2
+hold_key S
+wait_frames 4
+release_key S
+hold_key R
+wait 5
+release_key R
+wait 2
+
+# Verify every Night 1 customer is served and paid
+wait_until 180 expect_served >= 2
+wait_until 180 expect_money >= 5
+
+# Fast-forward Night 1 to Day 1 close
+wait_until 30 walk_to -6 1
+wait_until 20 walk_to -3 2
+wait_until 20 walk_to 0 4
+wait_until 20 walk_to 4 4
+wait_until 20 walk_to 4 3
+wait_until 120 ffwd_phase day
+wait_until 120 expect_entity Customer == 0
+
+# --- Progression Choice #1: Drink unlock ---
+# Route south -> east -> north cleanly around walls & New Items to Progression door (22, -8) -> Option 1 (17, -15.5)
+wait_until 20 walk_to 4 5
+wait_until 30 walk_to 22 5
+wait_until 30 walk_to 22 -8
+wait_until 30 walk_to 22 -14
+wait_until 30 walk_to 17 -15.5
+wait_until 60 expect_drinks >= 2
+
+# --- Advance to Day 2 so Upgrade progression room unlocks ---
+# After Choice #1 teleports us back to Bar spawn (9, 4), walk directly west to FastForward
+wait_until 20 walk_to 4 4.5
+wait_until 20 walk_to 4 3.3
+wait_until 120 ffwd_phase night
+wait_until 60 expect_day >= 2
+
+# --- Progression Choice #2: Upgrade ---
+# Route south -> east -> north cleanly around walls & New Items
+wait_until 20 walk_to 4 5
+wait_until 30 walk_to 22 5
+wait_until 30 walk_to 22 -8
+wait_until 30 walk_to 22 -14
+wait_until 30 walk_to 17 -15.5
+wait_until 60 expect_upgrades >= 1
+
+expect_fps_above 10
+expect_p99_below 200

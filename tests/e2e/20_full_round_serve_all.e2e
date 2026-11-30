@@ -1,0 +1,126 @@
+# @slow
+# Test: complete playable round end-to-end.
+# Start Game -> Day 0 -> fast-forward to Night 1 -> serve EVERY customer ->
+# verify all customers served & paid -> walk back to FastForward ->
+# fast-forward to round end -> verify clean Day 1 close (0 customers left).
+
+wait_until 120 expect_game_state InGame
+wait_until 30 expect_phase day
+wait_until 10 expect_day 0
+
+# Enable debug fast-forward and walk to FastForward hourglass (4, 3)
+key BACKSLASH
+wait_until 10 expect_debug true
+wait_until 30 walk_to 0 4
+wait_until 20 walk_to 4 4
+wait_until 20 walk_to 4 3
+wait_until 120 ffwd_phase night
+wait_until 60 expect_day >= 1
+
+# Walk into the bar behind the register
+wait_until 20 walk_to 4 4
+wait_until 20 walk_to 0 4
+wait_until 20 walk_to -3 2
+wait_until 20 walk_to -6 1
+wait_until 20 walk_to -10 0
+wait_until 20 walk_to -10 -1
+wait_until 120 expect_order Ordering >= 1
+
+# --- Serve Customer #1 (Coke: cup + soda spout at register) ---
+wait 2
+hold_key W
+wait_frames 4
+release_key W
+key SPACE
+wait 2
+
+wait_until 30 walk_to -9 3
+wait 2
+hold_key S
+wait_frames 4
+release_key S
+key SPACE
+wait 2
+
+wait_until 20 walk_to -11 0
+wait_until 20 walk_to -11 -1
+wait 2
+hold_key W
+wait_frames 4
+release_key W
+key SPACE
+wait 2
+
+wait_until 30 walk_to -9 3
+wait 2
+hold_key S
+wait_frames 4
+release_key S
+hold_key R
+wait 5
+release_key R
+wait 2
+
+# Return spout so we can pick up Cup #2
+wait_until 20 walk_to -11 0
+wait_until 20 walk_to -11 -1
+wait 2
+hold_key W
+wait_frames 4
+release_key W
+key SPACE
+wait 2
+
+# --- Serve Customer #2 (Coke: cup + soda spout at register) ---
+wait_until 20 walk_to -10 0
+wait_until 20 walk_to -10 -1
+wait 2
+hold_key W
+wait_frames 4
+release_key W
+key SPACE
+wait 2
+
+wait_until 30 walk_to -9 3
+wait 2
+hold_key S
+wait_frames 4
+release_key S
+key SPACE
+wait 2
+
+wait_until 20 walk_to -11 0
+wait_until 20 walk_to -11 -1
+wait 2
+hold_key W
+wait_frames 4
+release_key W
+key SPACE
+wait 2
+
+wait_until 30 walk_to -9 3
+wait 2
+hold_key S
+wait_frames 4
+release_key S
+hold_key R
+wait 5
+release_key R
+wait 2
+
+# Verify every night-1 customer is served and paid
+wait_until 180 expect_served >= 2
+wait_until 180 expect_money >= 5
+
+# Walk back to FastForward hourglass and fast-forward to round end
+wait_until 30 walk_to -6 1
+wait_until 20 walk_to -3 2
+wait_until 20 walk_to 0 4
+wait_until 20 walk_to 4 4
+wait_until 20 walk_to 4 3
+wait_until 120 ffwd_phase day
+wait_until 120 expect_entity Customer == 0
+wait_until 10 expect_day >= 1
+
+expect_fps_above 10
+expect_p99_below 200
