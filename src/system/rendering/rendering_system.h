@@ -55,6 +55,7 @@ void render(const Entity&, float, bool);
 
 void on_frame_start();
 void flush_model_instances();
+void flush_world_labels();
 
 }  // namespace render_manager
 

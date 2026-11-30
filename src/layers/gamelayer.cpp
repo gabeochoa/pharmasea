@@ -22,6 +22,7 @@
 #include "../libraries/shader_library.h"
 #include "../lighting_runtime.h"
 #include "../map.h"
+#include "../system/rendering/rendering_system.h"
 #include "../system/core/system_manager.h"
 #include "raylib.h"
 GameLayer::~GameLayer() { raylib::UnloadRenderTexture(game_render_texture); }
@@ -171,6 +172,7 @@ void GameLayer::draw_world(float dt) {
         // }
     }
     raylib::EndMode3D();
+    system_manager::render_manager::flush_world_labels();
 }
 
 void GameLayer::onDraw(float dt) {

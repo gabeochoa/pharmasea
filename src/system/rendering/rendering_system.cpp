@@ -1,6 +1,7 @@
 
 #include "rendering_system.h"
 
+#include "afterhours/src/plugins/world_label.h"
 #include "afterhours/src/warn_once.h"
 
 #include <regex>
@@ -1181,6 +1182,8 @@ void render_waiting_queue(const Entity& entity, float) {
     }
 }
 
+static std::vector<afterhours::WorldLabel> g_pending_world_labels;
+
 void render_price(const Entity& entity, float) {
     int price = get_price_for_entity_type(get_entity_type(entity));
     if (price == -1) return;
@@ -1197,10 +1200,17 @@ void render_price(const Entity& entity, float) {
     bool is_free = entity.has<IsFreeInStore>();
     if (is_free) price = 0;
 
-    // TODO rotate the name with the camera?
-    raylib::DrawFloatingText(location, Preload::get().font,
-                             fmt::format("${}", price).c_str(), 200,
-                             is_free ? GREEN : BLUE);
+    const Color c = is_free ? GREEN : BLUE;
+    afterhours::WorldLabel lbl;
+    lbl.text = fmt::format("${}", price);
+    lbl.anchor = {location.x, location.y, location.z};
+    lbl.rise = 0.25f;
+    lbl.font_size = 24.f;
+    lbl.fade_near = 18.f;
+    lbl.fade_far = 36.f;
+    lbl.color = afterhours::Color{c.r, c.g, c.b, c.a};
+    g_pending_world_labels.push_back(std::move(lbl));
+    system_manager::g_world_labels_drawn_frame++;
 }
 
 void render_machine_name(const Entity& entity, int font_size = 200) {
@@ -1217,10 +1227,16 @@ void render_machine_name(const Entity& entity, int font_size = 200) {
         SystemManager::get().remote_players, transform.as2(), 2.f);
     if (!someone_close) return;
 
-    // TODO rotate the name with the camera?
-    raylib::DrawFloatingText(
-        transform.raw() + vec3{0.3f, 0.2f, 0.5f}, Preload::get().font,
-        std::string(str(get_entity_type(entity))).c_str(), font_size);
+    const vec3 pos = transform.raw() + vec3{0.f, 0.7f, 0.f};
+    afterhours::WorldLabel lbl;
+    lbl.text = std::string(str(get_entity_type(entity)));
+    lbl.anchor = {pos.x, pos.y, pos.z};
+    lbl.rise = 0.2f;
+    lbl.font_size = std::clamp(static_cast<float>(font_size) * 0.11f, 16.f, 28.f);
+    lbl.fade_near = 18.f;
+    lbl.fade_far = 36.f;
+    lbl.color = afterhours::Color{255, 255, 255, 255};
+    g_pending_world_labels.push_back(std::move(lbl));
 }
 
 void render_debug_fruit_juice(const Entity& entity, float) {
@@ -1550,9 +1566,24 @@ void flush_model_instances() {
     model_batcher.flush();
 }
 
+void flush_world_labels() {
+    if (g_pending_world_labels.empty()) return;
+    GameCam* cam = globals::game_cam();
+    if (cam) {
+        const raylib::Font& font = Preload::get().font;
+        const float w = WIN_WF();
+        const float h = WIN_HF();
+        for (const auto& lbl : g_pending_world_labels) {
+            afterhours::draw_world_label(font, cam->camera, lbl, w, h);
+        }
+    }
+    g_pending_world_labels.clear();
+}
+
 void on_frame_start() {
     g_world_labels_drawn_last = g_world_labels_drawn_frame;
     g_world_labels_drawn_frame = 0;
+    g_pending_world_labels.clear();
 #if LOG_RENDER_ENT_COUNT
     log_warn("num entities drawn: {}", num_ents_drawn);
     num_ents_drawn = 0;

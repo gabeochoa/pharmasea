@@ -9,7 +9,7 @@
 #include "../engine/network/webrequest.h"
 #include "../engine/statemanager.h"
 #include "../engine/thread_role.h"
-#include "../engine/trigger_on_dt.h"
+#include "afterhours/src/plugins/timer.h"
 #include "types.h"
 //
 #include "client.h"
@@ -135,7 +135,8 @@ struct Info : public RoleInfoMixin, UsernameInfoMixin {
     [[nodiscard]] bool has_set_ip() { return client->conn_info.ip_set; }
     [[nodiscard]] bool has_not_set_ip() { return !has_set_ip(); }
 
-    TriggerOnDt menu_state_tick_trigger = TriggerOnDt(1.0f);
+    afterhours::timer::TriggerOnDt menu_state_tick_trigger =
+        afterhours::timer::TriggerOnDt(1.0f);
 
     Info() {}
 

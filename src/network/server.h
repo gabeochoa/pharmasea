@@ -9,7 +9,6 @@
 #include "../engine/atomic_queue.h"
 #include "../engine/runtime_globals.h"
 #include "../engine/tracy.h"
-#include "../engine/trigger_on_dt.h"
 #include "../entities/entity.h"
 #include "types.h"
 //
