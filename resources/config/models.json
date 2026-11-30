@@ -1058,7 +1058,7 @@
             "folder": "models/kaykit/boardgame",
             "filename": "hourglass.gltf",
             "library_name": "fast_forward",
-            "size_scale": 0.4,
+            "size_scale": 0.95,
             "position_offset": [
                 0,
                 -0.5,

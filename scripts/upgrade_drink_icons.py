@@ -14,8 +14,8 @@ DRINKS_DIR = os.path.join(ROOT, "resources", "images", "drinks")
 ATLAS_PNG = os.path.join(ROOT, "resources", "images", "drinks_atlas.png")
 ATLAS_JSON = os.path.join(ROOT, "resources", "config", "drinks_atlas.json")
 
-S = 256  # Supersampled canvas, downscaled to 128x128 with Lanczos
-OUT = 128
+S = 256  # Supersampled canvas, downscaled to 32x32 with Lanczos
+OUT = 32
 INK = (34, 20, 16, 255)
 GLASS_EDGE = (232, 240, 246, 210)
 GLASS_HI = (255, 255, 255, 165)
