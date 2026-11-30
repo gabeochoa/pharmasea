@@ -2,6 +2,7 @@
 
 #include <functional>
 #include <string>
+#include <vector>
 
 #include "raylib.h"
 
@@ -50,6 +51,25 @@ bool svg_button(Context& ctx, afterhours::Entity& parent, int id,
 void svg_text(Context& ctx, afterhours::Entity& parent, int id,
               const raylib::Rectangle& rect, const std::string& label,
               float font_size_px = 0.f);
+
+// Dark-backed label banner (used by RoundEndReasonLayer, etc.).
+void label_box(Context& ctx, afterhours::Entity& parent, int id,
+               const raylib::Rectangle& rect, const std::string& label,
+               float font_size_px = 0.f);
+
+bool checkbox(Context& ctx, afterhours::Entity& parent, int id,
+              const raylib::Rectangle& rect, bool& value);
+
+bool dropdown(Context& ctx, afterhours::Entity& parent, int id,
+              const raylib::Rectangle& rect,
+              const std::vector<std::string>& options, size_t& selected);
+
+bool slider(Context& ctx, afterhours::Entity& parent, int id,
+            const raylib::Rectangle& rect, float& value);
+
+bool text_input(Context& ctx, afterhours::Entity& parent, int id,
+                const raylib::Rectangle& rect, std::string& text,
+                size_t max_len = 0);
 
 // Queue a toast into afterhours::toast (level: 0=info, 1=warning, 2=error).
 void push_toast(const std::string& msg, int level, float duration = 5.f);

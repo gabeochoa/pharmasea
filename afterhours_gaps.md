@@ -1243,4 +1243,40 @@ Found while auditing and onboarding `warn_once`, `crash_handler`,
   enabling `cfg.hidpi = true`, but `input_system.h` should guard
   against `hidpi = false` (e.g. compare `GetRenderWidth()` vs
   `GetScreenWidth()` instead of unconditionally dividing by DPI).
+- **G-M06 (`plugins/ui` missing keybind-capture widget):**
+  `afterhours::ui` has `text_input`, `slider`, `checkbox`, `dropdown`,
+  and `button`, but no key/gamepad rebinding capture widget
+  (press-any-key-or-button with icon display like pharmasea's
+  `control_input_field`). `SettingsLayer`'s main screen & footer are
+  migrated to `afterhours::ui`, while `draw_column()`'s rebind popup
+  stays on legacy `control_input_field` until upstream adds one.
+- **G-M07 (`plugins/ui` `imm::slider` / `imm::checkbox` / `imm::dropdown`
+  explicit-rect integration):** `afterhours::ui` controls expect
+  flex-layout sizing and default to `HighlightMode::Split` +
+  `has_interacted = false` (hiding the initial focus ring until the
+  first key press). Migrating absolute/SVG-positioned screens required
+  wrapping each widget in `with_absolute_position(x, y)` +
+  `with_size(pixels(w), pixels(h))` and forcing `ctx.has_interacted = true`
+  so keyboard/gamepad focus stays visible on frame 1.
+- **G-M08 (`plugins/ui/imm_containers.h` `imm::dropdown` with empty
+  options):** When `options.empty()` (e.g. `resolution_options()` in
+  headless mode), `imm::dropdown()` returns `{false, entity}` without
+  rendering a disabled box or placeholder, leaving a blank gap in the
+  layout instead of a disabled dropdown stub.
+- **G-M09 (`plugins/ui` `imm::div` horizontal text alignment):**
+  `ComponentConfig::with_alignment(TextAlignment::Left)` on a fixed-size
+  `imm::div` does not consistently flush-left labels of varying lengths
+  in `SettingsLayer` without explicit padding/justify overrides.
+- **G-M10 (`ScopedCollection` hazard during immediate-mode button callbacks):**
+  When hosting `afterhours::ui` in an isolated `EntityCollection` via
+  `EntityHelper::ScopedCollection`, any game callback invoked inside
+  `if (imm::button(...))` runs while the UI collection is the thread's
+  default collection. Calling `Server::start()` / `EntityHelper::delete_all_entities()`
+  directly inside the button `if` deletes the UI collection's own
+  singletons (`ProvidesCurrentResolution`, crashing `RunAutoLayout`).
+  Side-effecting button actions must be deferred until after `run_screen()`
+  exits the `ScopedCollection` scope.
+
+
+
 

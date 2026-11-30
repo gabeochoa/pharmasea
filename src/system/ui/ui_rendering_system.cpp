@@ -492,6 +492,9 @@ void render_store_when_player_inside(const Entities& entities, float dt) {
 
     auto local_player = SystemManager::get().local_players[0];
     if (STORE_BUILDING.is_inside(local_player->get<Transform>().as2())) {
+        if (!::ui::context) {
+            ::ui::context = std::make_shared<::ui::UIContext>();
+        }
         // Grab the global ui context,
         ::ui::begin(::ui::context, dt);
 
@@ -510,6 +513,9 @@ void render_normal(const Entities& entities, float dt) {
     if (GameState::get().should_render_timer()) {
         // always
         {
+            if (!::ui::context) {
+                ::ui::context = std::make_shared<::ui::UIContext>();
+            }
             // Grab the global ui context,
             ::ui::begin(::ui::context, dt);
 

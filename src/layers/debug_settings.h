@@ -4,6 +4,7 @@
 #include "../engine/input_helper.h"
 #include "../engine/input_utilities.h"
 #include "../engine/runtime_globals.h"
+#include "../engine/ui/afterhours_ui.h"
 #include "base_game_renderer.h"
 
 constexpr size_t CHOOSABLE_STATES = (magic_enum::enum_count<game::State>()  //
@@ -76,51 +77,48 @@ struct DebugSettingsLayer : public BaseGameRendererLayer {
 
     virtual void onUpdate(float) override { handleInput(); }
 
-    void draw_game_state_controls(Rectangle container) {
-        using namespace ui;
-
+    void draw_game_state_controls(afterhours::Entity& root,
+                                  afterhours_ui::Context& ctx,
+                                  Rectangle container) {
         std::vector<std::string> val;
-        {
-            for (const auto& kv : choosable_game_states) {
-                val.push_back(
-                    std::string(magic_enum::enum_name<game::State>(kv.second)));
-            }
+        for (const auto& kv : choosable_game_states) {
+            val.push_back(
+                std::string(magic_enum::enum_name<game::State>(kv.second)));
         }
 
-        const auto get_selected_game_state_index = []() -> int {
+        size_t selected = 0;
+        {
             int state_value = static_cast<int>(
                 magic_enum::enum_integer<game::State>(GameState::get().read()));
-
-            int i = 0;
+            size_t i = 0;
             for (const auto& kv : choosable_game_states) {
-                if (kv.first == state_value) return i;
+                if (kv.first == state_value) {
+                    selected = i;
+                    break;
+                }
                 i++;
             }
-            return 0;
-        };
-
-        const auto update_game_state_option = [](int index) -> void {
-            GameState::get().set(choosable_game_states.data[index].second);
-        };
+        }
 
         auto [game_state_label, game_state_dropdown, _a] =
             rect::vsplit<3>(container, 10);
 
-        text(Widget{game_state_label}, NO_TRANSLATE("Game State"));
-        if (auto result = dropdown(Widget{game_state_dropdown},
-                                   DropdownData{
-                                       val,
-                                       get_selected_game_state_index(),
-                                   });
-            result) {
-            // skip going to lobby as it doesnt work anyway
-            if (result.as<int>() != 3) {
-                update_game_state_option(result.as<int>());
+        afterhours_ui::svg_text(ctx, root, 210, game_state_label, "Game State",
+                                20.f);
+        if (afterhours_ui::dropdown(ctx, root, 211, game_state_dropdown, val,
+                                    selected)) {
+            if (selected < choosable_game_states.data.size() && selected != 3) {
+                GameState::get().set(choosable_game_states.data[selected].second);
             }
         }
     }
 
-    virtual void onDrawUI(float) override {
+    virtual void onDraw(float dt) override {
+        if (!baseShouldRender()) return;
+        onDrawUI(dt);
+    }
+
+    virtual void onDrawUI(float dt) override {
         if (!no_clip_enabled) {
             DrawTextEx(Preload::get().font, "Press = to enable no-clip",
                        vec2{200, 90}, 20, 0, BLUE);
@@ -135,7 +133,6 @@ struct DebugSettingsLayer : public BaseGameRendererLayer {
             return;
         }
 
-        using namespace ui;
         auto window = Rectangle{0, 0, WIN_WF(), WIN_HF()};
         window = rect::bpad(window, 50);
 
@@ -145,50 +142,40 @@ struct DebugSettingsLayer : public BaseGameRendererLayer {
         const auto [_a, debug_mode, no_clip, skip_ingredient_check, game_state,
                     enabled_drinks, _b] = rect::hsplit<7>(content, 10);
 
-        {
-            auto [label, control] = rect::vsplit(debug_mode, 30);
-            control = rect::rpad(control, 10);
-
-            text(Widget{label}, NO_TRANSLATE("Debug Mode"));
-
-            if (auto result =
-                    checkbox(Widget{control},
-                             CheckboxData{.selected = debug_ui_enabled});
-                result) {
-                debug_ui_enabled = result.as<bool>();
-                sync_globals();
-            }
-        }
-
-        {
-            auto [label, control] = rect::vsplit(no_clip, 30);
-            control = rect::rpad(control, 10);
-
-            text(Widget{label}, NO_TRANSLATE("No Clip"));
-
-            if (auto result = checkbox(
-                    Widget{control}, CheckboxData{.selected = no_clip_enabled});
-                result) {
-                no_clip_enabled = result.as<bool>();
-                sync_globals();
-            }
-        }
-
-        {
-            auto [label, control] = rect::vsplit(skip_ingredient_check, 30);
-            control = rect::rpad(control, 10);
-
-            text(Widget{label}, NO_TRANSLATE("Skip Ingredient Check"));
-
-            if (auto result =
-                    checkbox(Widget{control},
-                             CheckboxData{.selected = skip_ingredient_match});
-                result) {
-                skip_ingredient_match = result.as<bool>();
-                sync_globals();
-            }
-        }
-
-        draw_game_state_controls(game_state);
+        afterhours_ui::run_screen(
+            dt, [&](afterhours::Entity& root, afterhours_ui::Context& ctx) {
+                {
+                    auto [label, control] = rect::vsplit(debug_mode, 30);
+                    control = rect::rpad(control, 10);
+                    afterhours_ui::svg_text(ctx, root, 201, label, "Debug Mode",
+                                            20.f);
+                    if (afterhours_ui::checkbox(ctx, root, 202, control,
+                                                debug_ui_enabled)) {
+                        sync_globals();
+                    }
+                }
+                {
+                    auto [label, control] = rect::vsplit(no_clip, 30);
+                    control = rect::rpad(control, 10);
+                    afterhours_ui::svg_text(ctx, root, 203, label, "No Clip",
+                                            20.f);
+                    if (afterhours_ui::checkbox(ctx, root, 204, control,
+                                                no_clip_enabled)) {
+                        sync_globals();
+                    }
+                }
+                {
+                    auto [label, control] =
+                        rect::vsplit(skip_ingredient_check, 30);
+                    control = rect::rpad(control, 10);
+                    afterhours_ui::svg_text(ctx, root, 205, label,
+                                            "Skip Ingredient Check", 20.f);
+                    if (afterhours_ui::checkbox(ctx, root, 206, control,
+                                                skip_ingredient_match)) {
+                        sync_globals();
+                    }
+                }
+                draw_game_state_controls(root, ctx, game_state);
+            });
     }
 };

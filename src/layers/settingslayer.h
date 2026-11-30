@@ -2,6 +2,7 @@
 
 #include "../engine/layer.h"
 #include "../engine/trie.h"
+#include "../engine/ui/afterhours_ui.h"
 
 using namespace ui;
 
@@ -67,11 +68,13 @@ struct SettingsLayer : public Layer {
     void save_and_exit();
     void exit_without_save();
 
-    void draw_footer(Rectangle footer);
-    void draw_base_screen(float);
+    void draw_footer(afterhours::Entity& root, afterhours_ui::Context& ctx,
+                     Rectangle footer);
+    void draw_base_screen(afterhours::Entity& root, afterhours_ui::Context& ctx,
+                          float);
 
     virtual void onDraw(float dt) override;
 
     void draw_column(Rectangle column, int index, Rectangle screen);
-    void draw_keybinding_screen(float);
+    void draw_keybinding_screen(float dt);
 };

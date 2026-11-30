@@ -6,6 +6,7 @@
 #include "../components/has_day_night_timer.h"
 #include "../components/transform.h"
 #include "../engine/runtime_globals.h"
+#include "../engine/ui/afterhours_ui.h"
 #include "../entities/entity.h"
 #include "../entities/entity_helper.h"
 #include "../entities/entity_query.h"
@@ -49,9 +50,12 @@ struct RoundEndReasonLayer : public BaseGameRendererLayer {
         return false;
     }
 
-    virtual void onDrawUI(float) override {
-        using namespace ui;
+    virtual void onDraw(float dt) override {
+        if (!baseShouldRender()) return;
+        onDrawUI(dt);
+    }
 
+    virtual void onDrawUI(float dt) override {
         auto window = Rectangle{0, 0, WIN_WF(), WIN_HF()};
         auto content = rect::tpad(window, 5);
         content = rect::lpad(content, 20);
@@ -66,30 +70,10 @@ struct RoundEndReasonLayer : public BaseGameRendererLayer {
         auto reason_spots = rect::hsplit<
             CollectsCustomerFeedback::WaitingReason::WaitingReasonLast>(content,
                                                                         10);
-        // Just make it so that only one reason will show at a time
-        // this might be confusing but it avoids the issue where its covering
-        // way too much of the screen
-        const int max_reason_index =
-            0;  // this should never be more than reason_spots.size()
-
-        /*
-         * TODO delete
-        if (feedback.block_state_change_reasons.none()) {
-            auto time_remaining = fmt::format(
-                "{}", (int) ceil(util::trunc(ht.roundSwitchCountdown, 1)));
-            TranslatableString countdown_ts =
-                TranslatableString(strings::i18n::RoundEndLayer_Countdown)
-                    .set_param(strings::i18nParam::TimeRemaining,
-                               time_remaining);
-            text(Widget{reason_spots[0]}, countdown_ts, theme::Usage::Font,
-                 true);
-            return;
-        }
-        */
+        const int max_reason_index = 0;
 
         std::vector<TranslatableString> active_reasons;
         std::vector<std::optional<vec2>> active_locations;
-        // TODO Why does this start a 1?
         for (int i = 1;
              i < CollectsCustomerFeedback::WaitingReason::WaitingReasonLast;
              i++) {
@@ -98,37 +82,36 @@ struct RoundEndReasonLayer : public BaseGameRendererLayer {
                 active_locations.push_back(feedback.reason_location(i));
             }
         }
+        if (active_reasons.empty()) return;
 
-        int i = 0;
-        for (auto _txt : active_reasons) {
-            if (i > max_reason_index) continue;
+        afterhours_ui::run_screen(
+            dt, [&](afterhours::Entity& root, afterhours_ui::Context& ctx) {
+                for (int i = 0;
+                     i < static_cast<int>(active_reasons.size()) &&
+                     i <= max_reason_index;
+                     i++) {
+                    afterhours_ui::label_box(
+                        ctx, root, 100 + i * 2, reason_spots[i],
+                        translation_lookup(active_reasons[i]));
 
-            text(Widget{reason_spots[i]}, active_reasons[i], theme::Usage::Font,
-                 true);
+                    OptEntity player = get_player_entity();
+                    std::optional<vec2> possible_location = active_locations[i];
+                    if (player && possible_location.has_value()) {
+                        vec2 player_location = player->get<Transform>().as2();
+                        vec2 location = vec2{possible_location.value().x,
+                                             possible_location.value().y};
+                        vec2 diff{fabs(player_location.x - location.x),
+                                  fabs(player_location.y - location.y)};
+                        const auto location_text =
+                            fmt::format("{}", vec::snap(diff));
 
-            // TODO eventually i would like this to be a 3d arrow
-            // that rotates to the right place
-            // but for now lets just draw text
-            OptEntity player = get_player_entity();
-            std::optional<vec2> possible_location = active_locations[i];
-
-            if (player && possible_location.has_value()) {
-                vec2 player_location = player->get<Transform>().as2();
-                vec2 location = vec2{possible_location.value().x,
-                                     possible_location.value().y};
-
-                vec2 diff{fabs(player_location.x - location.x),
-                          fabs(player_location.y - location.y)};
-
-                const auto location_text = fmt::format("{}", vec::snap(diff));
-
-                reason_spots[i].x += reason_spots[i].width;
-                reason_spots[i].width = 100.f;
-                text(Widget{reason_spots[i]}, NO_TRANSLATE(location_text),
-                     theme::Usage::Font, true);
-            }
-
-            i++;
-        }
+                        Rectangle loc_rect = reason_spots[i];
+                        loc_rect.x += loc_rect.width;
+                        loc_rect.width = 100.f;
+                        afterhours_ui::label_box(ctx, root, 101 + i * 2,
+                                                 loc_rect, location_text);
+                    }
+                }
+            });
     }
 };

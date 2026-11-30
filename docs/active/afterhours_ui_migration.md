@@ -14,13 +14,14 @@ Migrating pharmasea off its legacy custom immediate-mode UI (`src/engine/ui/ui.h
 - [x] `MenuLayer` (`src/layers/menulayer.h`) — Root main menu
 - [x] `AboutLayer` (`src/layers/aboutlayer.h`) — About screen
 - [x] `PauseLayer` (`src/layers/pauselayer.h`) — Pause menu buttons (upgrade grid still uses legacy `ui::image` until migrated)
+- [x] `ToastLayer` (`src/layers/toastlayer.h`) — Migrated to `afterhours::toast`
+- [x] `RoundEndReasonLayer` (`src/layers/round_end_reason_layer.h`) — Night round-end banner
+- [x] `DebugSettingsLayer` (`src/layers/debug_settings.h`) — Debug checkboxes & game-state dropdown
+- [x] `SettingsLayer` (`src/layers/settingslayer.h/.cpp`) — Base settings (sliders, dropdowns, checkboxes) + footer buttons (keybind capture columns blocked on G-M06)
+- [x] `NetworkLayer` (`src/layers/networklayer.h/.cpp`) — Username text_input, Role selector, Lobby, Join IP input
 
 ### Remaining layers
-- [ ] `NetworkLayer` (`src/layers/networklayer.h/.cpp`) — Username text input, Host/Join, Lobby list
-- [ ] `SettingsLayer` (`src/layers/settingslayer.h/.cpp`) — Sliders, dropdowns, checkboxes, keybinding controls
-- [ ] `RoundEndReasonLayer` (`src/layers/round_end_reason_layer.h`)
 - [ ] `RecipeBookLayer` (`src/layers/recipe_book_layer.h/.cpp`)
-- [ ] `DebugSettingsLayer` (`src/layers/debug_settings.h`)
 - [ ] `SeedManagerLayer` (`src/layers/seedmanagerlayer.h/.cpp`)
 - [ ] `UITestLayer` (`src/layers/uitestlayer.h`) — remove once legacy `ui::` is retired
 - [ ] Delete legacy `src/engine/ui/{ui.h,ui.cpp,focus.h,ui_context.h,ui_internal.h,ui_input_manager.h,ui_render_textures.h,autolayout.h,callback_registry.h,element_result.h,state.h,widget.h}` once all layers above are migrated.

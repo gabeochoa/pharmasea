@@ -18,6 +18,7 @@
 #define AFTER_HOURS_IMM_UI
 #include "afterhours/src/plugins/toast.h"
 #include "afterhours/src/plugins/ui.h"
+#include "afterhours/src/plugins/ui/text_input/text_input.h"
 #pragma GCC diagnostic pop
 
 #include "../../globals.h"
@@ -214,7 +215,9 @@ void run_screen(float dt,
 bool svg_button(Context& ctx, afterhours::Entity& parent, int id,
                 const raylib::Rectangle& rect, const std::string& label,
                 bool transparent) {
-    const float font_px = std::clamp(rect.height * 0.62f, 16.f, 44.f);
+    const float height_ratio = label.size() > 14 ? 0.44f : 0.62f;
+    const float font_px =
+        std::clamp(rect.height * height_ratio, 14.f, 44.f);
     auto cfg = imm::ComponentConfig{}
                    .with_label(label)
                    .with_absolute_position(rect.x, rect.y)
@@ -250,6 +253,89 @@ void svg_text(Context& ctx, afterhours::Entity& parent, int id,
                    .with_transparent_bg()
                    .with_custom_text_color(to_ah_color(g_theme_font));
     imm::div(ctx, imm::mk(parent, id), cfg);
+}
+
+void label_box(Context& ctx, afterhours::Entity& parent, int id,
+               const raylib::Rectangle& rect, const std::string& label,
+               float font_size_px) {
+    const float font_px = font_size_px > 0.f
+                              ? font_size_px
+                              : std::clamp(rect.height * 0.62f, 16.f, 40.f);
+    auto cfg = imm::ComponentConfig{}
+                   .with_label(label)
+                   .with_absolute_position(rect.x, rect.y)
+                   .with_size(aui::ComponentSize{aui::pixels(rect.width),
+                                                 aui::pixels(rect.height)})
+                   .with_font(aui::UIComponent::DEFAULT_FONT, font_px)
+                   .with_alignment(aui::TextAlignment::Left)
+                   .with_custom_background(afterhours::Color{0, 0, 0, 200})
+                   .with_custom_text_color(to_ah_color(g_theme_font));
+    imm::div(ctx, imm::mk(parent, id), cfg);
+}
+
+bool checkbox(Context& ctx, afterhours::Entity& parent, int id,
+              const raylib::Rectangle& rect, bool& value) {
+    const float font_px = std::clamp(rect.height * 0.6f, 16.f, 36.f);
+    auto cfg = imm::ComponentConfig{}
+                   .with_absolute_position(rect.x, rect.y)
+                   .with_size(aui::ComponentSize{aui::pixels(rect.width),
+                                                 aui::pixels(rect.height)})
+                   .with_font(aui::UIComponent::DEFAULT_FONT, font_px)
+                   .with_color_usage(aui::Theme::Usage::Primary)
+                   .with_custom_hover_bg(to_ah_color(g_theme_secondary))
+                   .with_roundness(0.25f)
+                   .with_custom_text_color(to_ah_color(g_theme_font));
+    auto res = imm::checkbox(ctx, imm::mk(parent, id), value, cfg);
+    return static_cast<bool>(res);
+}
+
+bool dropdown(Context& ctx, afterhours::Entity& parent, int id,
+              const raylib::Rectangle& rect,
+              const std::vector<std::string>& options, size_t& selected) {
+    const float font_px = std::clamp(rect.height * 0.6f, 16.f, 36.f);
+    auto cfg = imm::ComponentConfig{}
+                   .with_absolute_position(rect.x, rect.y)
+                   .with_size(aui::ComponentSize{aui::pixels(rect.width),
+                                                 aui::pixels(rect.height)})
+                   .with_font(aui::UIComponent::DEFAULT_FONT, font_px)
+                   .with_color_usage(aui::Theme::Usage::Primary)
+                   .with_custom_hover_bg(to_ah_color(g_theme_secondary))
+                   .with_roundness(0.25f)
+                   .with_custom_text_color(to_ah_color(g_theme_font));
+    auto res = imm::dropdown(ctx, imm::mk(parent, id), options, selected, cfg);
+    return static_cast<bool>(res);
+}
+
+bool slider(Context& ctx, afterhours::Entity& parent, int id,
+            const raylib::Rectangle& rect, float& value) {
+    auto cfg = imm::ComponentConfig{}
+                   .with_absolute_position(rect.x, rect.y)
+                   .with_size(aui::ComponentSize{aui::pixels(rect.width),
+                                                 aui::pixels(rect.height)})
+                   .with_color_usage(aui::Theme::Usage::Primary)
+                   .with_roundness(0.25f);
+    auto res = imm::slider(ctx, imm::mk(parent, id), value, cfg);
+    return static_cast<bool>(res);
+}
+
+bool text_input(Context& ctx, afterhours::Entity& parent, int id,
+                const raylib::Rectangle& rect, std::string& text,
+                size_t max_len) {
+    const float font_px = std::clamp(rect.height * 0.55f, 16.f, 36.f);
+    auto cfg = imm::ComponentConfig{}
+                   .with_absolute_position(rect.x, rect.y)
+                   .with_size(aui::ComponentSize{aui::pixels(rect.width),
+                                                 aui::pixels(rect.height)})
+                   .with_font(aui::UIComponent::DEFAULT_FONT, font_px)
+                   .with_color_usage(aui::Theme::Usage::Primary)
+                   .with_roundness(0.25f)
+                   .with_custom_text_color(to_ah_color(g_theme_font));
+    auto res = afterhours::text_input::text_input(ctx, imm::mk(parent, id),
+                                                  text, cfg);
+    if (max_len > 0 && text.size() > max_len) {
+        text.resize(max_len);
+    }
+    return static_cast<bool>(res);
 }
 
 void push_toast(const std::string& msg, int level, float duration) {

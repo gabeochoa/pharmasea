@@ -10,6 +10,7 @@
 //
 #include "../engine/layer.h"
 #include "../engine/svg_renderer.h"
+#include "../engine/ui/afterhours_ui.h"
 #include "../local_ui.h"
 
 using namespace ui;
@@ -35,11 +36,14 @@ struct NetworkLayer : public Layer {
     virtual void onUpdate(float dt) override;
     void handle_announcements();
 
-    void draw_username_picker(float);
-    void draw_username_with_edit(Rectangle username, float);
-    void draw_role_selector_screen(float);
-    void draw_connected_screen(float);
-    void draw_ip_input_screen(float);
+    void draw_username_picker(afterhours::Entity& root,
+                              afterhours_ui::Context& ctx, float);
+    void draw_role_selector_screen(afterhours::Entity& root,
+                                   afterhours_ui::Context& ctx, float);
+    void draw_connected_screen(afterhours::Entity& root,
+                               afterhours_ui::Context& ctx, float);
+    void draw_ip_input_screen(afterhours::Entity& root,
+                              afterhours_ui::Context& ctx, float);
     void draw_screen(float dt);
     virtual void onDraw(float dt) override;
 };
