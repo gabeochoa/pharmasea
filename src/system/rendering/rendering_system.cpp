@@ -1,6 +1,8 @@
 
 #include "rendering_system.h"
 
+#include "afterhours/src/warn_once.h"
+
 #include <regex>
 
 #include "../../ah.h"
@@ -713,9 +715,11 @@ void render_trigger_area(const Entity& entity, float dt) {
     }
 
     TranslatableString title = entity.get<IsTriggerArea>().title();
-    log_ifx(title.empty(), LogLevel::LOG_WARN,
-            "Rendering trigger area with empty text string: id{} pos{}",
-            entity.id, pos);
+    if (title.empty()) {
+        warn_once(entity.id,
+                  "Rendering trigger area with empty text string: id{} pos{}",
+                  entity.id, pos);
+    }
 
     if (ita.should_wave()) {
         raylib::DrawTextConfig textConfig = {
@@ -961,9 +965,11 @@ void render_floor_marker(const Entity& entity, float) {
 
     const TranslatableString title = _get_string(entity);
 
-    log_ifx(title.empty(), LogLevel::LOG_WARN,
-            "Rendering trigger area with empty text string: id{} pos{}",
-            entity.id, pos);
+    if (title.empty()) {
+        warn_once(entity.id,
+                  "Rendering trigger area with empty text string: id{} pos{}",
+                  entity.id, pos);
+    }
 
     raylib::DrawTextConfig textConfig = {
         .font = font,

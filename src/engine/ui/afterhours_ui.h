@@ -51,4 +51,10 @@ void svg_text(Context& ctx, afterhours::Entity& parent, int id,
               const raylib::Rectangle& rect, const std::string& label,
               float font_size_px = 0.f);
 
+// Queue a toast into afterhours::toast (level: 0=info, 1=warning, 2=error).
+void push_toast(const std::string& msg, int level, float duration = 5.f);
+
+// Tick and render active afterhours::toast entities; returns count drawn.
+int draw_toasts(float dt);
+
 }  // namespace afterhours_ui

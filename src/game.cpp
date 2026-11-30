@@ -1,6 +1,7 @@
 
 #include "game.h"
 
+#include "afterhours/src/crash_handler.h"
 #include "afterhours/src/plugins/log_file.h"
 #include "afterhours/src/plugins/files.h"
 #include "cli_args.h"
@@ -162,6 +163,9 @@ void init_app_core(const AppInitConfig& config = {}) {
         const std::string log_path =
             (Files::get().game_folder() / "pharmasea.log").string();
         afterhours::log_file::open(log_path.c_str());
+        const std::string crash_path =
+            (Files::get().game_folder() / "crash_report.txt").string();
+        afterhours::crash::install(crash_path.c_str());
     }
 
     // Load settings

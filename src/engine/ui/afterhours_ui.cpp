@@ -16,6 +16,7 @@
 #include "afterhours/src/plugins/key_codes.h"
 #include "afterhours/src/plugins/window_manager.h"
 #define AFTER_HOURS_IMM_UI
+#include "afterhours/src/plugins/toast.h"
 #include "afterhours/src/plugins/ui.h"
 #pragma GCC diagnostic pop
 
@@ -36,8 +37,15 @@ namespace imm = afterhours::ui::imm;
 
 afterhours::EntityCollection g_ui_host_collection;
 afterhours::SystemManager g_ui_systems;
+afterhours::SystemManager g_toast_systems;
 std::function<void(afterhours::Entity&, Context&)> g_active_builder;
 bool g_initialized = false;
+struct PendingToast {
+    std::string msg;
+    int level = 0;
+    float duration = 5.f;
+};
+std::vector<PendingToast> g_pending_toasts;
 raylib::Font g_cached_font{};
 bool g_has_font = false;
 raylib::Color g_theme_font{255, 255, 255, 255};
@@ -119,6 +127,7 @@ void sync_theme() {
     theme.secondary = to_ah_color(g_theme_secondary);
     theme.accent = to_ah_color(g_theme_accent);
     theme.error = to_ah_color(g_theme_error);
+    theme.warning = to_ah_color(g_theme_secondary);
     theme.focus = to_ah_color(g_theme_accent);
     theme.focus_ring_thickness = 3.0f;
     theme.focus_ring_offset = 2.0f;
@@ -146,6 +155,16 @@ void init(int width, int height) {
         afterhours::window_manager::Resolution{.width = width, .height = height},
         std::make_unique<ActiveScreenBridge>());
     aui::register_render_systems<aui::DefaultAction>(g_ui_systems);
+
+    // Register afterhours::toast in the isolated UI host collection.
+    afterhours::toast::position = afterhours::toast::Position::BottomRight;
+    afterhours::toast::MAX_VISIBLE = 10;
+    afterhours::toast::add_singleton_components(input_host);
+    afterhours::toast::register_update_systems(g_toast_systems);
+    afterhours::toast::register_layout_systems<aui::DefaultAction>(
+        g_toast_systems);
+    aui::register_render_systems<aui::DefaultAction>(g_toast_systems);
+
     aui::UICollectionHolder::get().collection.merge_entity_arrays();
     g_ui_host_collection.merge_entity_arrays();
 
@@ -231,6 +250,62 @@ void svg_text(Context& ctx, afterhours::Entity& parent, int id,
                    .with_transparent_bg()
                    .with_custom_text_color(to_ah_color(g_theme_font));
     imm::div(ctx, imm::mk(parent, id), cfg);
+}
+
+void push_toast(const std::string& msg, int level, float duration) {
+    g_pending_toasts.push_back(
+        PendingToast{.msg = msg, .level = level, .duration = duration});
+}
+
+int draw_toasts(float dt) {
+    if (!g_initialized) {
+        init(WIN_W(), WIN_H());
+    }
+
+    auto& ui_coll = aui::UICollectionHolder::get().collection;
+    afterhours::EntityHelper::ScopedCollection guard(g_ui_host_collection);
+    g_ui_host_collection.merge_entity_arrays();
+    ui_coll.merge_entity_arrays();
+
+    // Flush any queued toasts into afterhours::toast entities.
+    if (!g_pending_toasts.empty() && ui_coll.has_singleton<Context>()) {
+        auto& ctx = ui_coll.get_singleton<Context>().get().get<Context>();
+        ctx.theme = imm::ThemeDefaults::get().get_theme();
+        for (const auto& pt : g_pending_toasts) {
+            if (pt.level == 1) {
+                afterhours::toast::send_warning(ctx, pt.msg, pt.duration);
+            } else if (pt.level == 2) {
+                afterhours::toast::send_error(ctx, pt.msg, pt.duration);
+            } else {
+                afterhours::toast::send_info(ctx, pt.msg, pt.duration);
+            }
+        }
+        g_pending_toasts.clear();
+        g_ui_host_collection.merge_entity_arrays();
+    }
+
+    // Count active (non-expired) toasts before rendering.
+    int active_count = 0;
+    for (const auto& sp : g_ui_host_collection.get_entities()) {
+        if (sp && !sp->cleanup && sp->has<afterhours::toast::Toast>() &&
+            !sp->get<afterhours::toast::Toast>().is_expired()) {
+            active_count++;
+        }
+    }
+    if (active_count == 0) {
+        g_ui_host_collection.cleanup();
+        return 0;
+    }
+
+    if (ui_coll.has_singleton<Context>()) {
+        auto& ctx = ui_coll.get_singleton<Context>().get().get<Context>();
+        ctx.render_cmds.clear();
+    }
+
+    g_toast_systems.tick(g_ui_host_collection.get_entities_for_mod(), dt);
+    g_toast_systems.render(g_ui_host_collection.get_entities_for_mod(), dt);
+    g_ui_host_collection.cleanup();
+    return active_count;
 }
 
 }  // namespace afterhours_ui

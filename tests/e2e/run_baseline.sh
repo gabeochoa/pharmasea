@@ -53,7 +53,7 @@ printf '%s\n' "$scripts" | xargs -P "$JOBS" -I {} sh -c '
                     exit 0
                 fi
                 ;;
-            */09_warn_once/01_*|*/09_warn_once/02_*|*/09_warn_once/03_*|*/09_warn_once/05_*)
+            */09_warn_once/*)
                 dup=$(grep "^\[WARN\]" "$res/$tag.log" | sort | uniq -c | awk "\$1 > 3 {print}" || true)
                 if [ -n "$dup" ]; then
                     echo "[FAIL] $rel (repeated [WARN] spam in log)"
