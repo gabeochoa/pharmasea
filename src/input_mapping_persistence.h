@@ -4,36 +4,31 @@
 #include <fstream>
 #include <nlohmann/json.hpp>
 
+#include "afterhours/src/plugins/input_binding_codec.h"
 #include "afterhours/src/plugins/input_system.h"
 #include "game_actions.h"
 #include "input_mapping_setup.h"
 
 namespace game {
 
-// Convert AnyInput to JSON
+// Convert AnyInput to JSON via afterhours::input_binding_codec (stable names,
+// preserves key chords/modifiers and mouse axes).
 inline nlohmann::json anyinput_to_json(
     const afterhours::input::AnyInput& input) {
-    nlohmann::json j;
-    if (input.index() == 0) {
-        const auto& chord = std::get<afterhours::input::KeyChord>(input);
-        j["type"] = "key";
-        j["value"] = static_cast<int>(chord.key);
-    } else if (input.index() == 1) {
-        const auto& axis =
-            std::get<afterhours::input::GamepadAxisWithDir>(input);
-        j["type"] = "axis";
-        j["axis"] = static_cast<int>(axis.axis);
-        j["dir"] = axis.dir;
-    } else if (input.index() == 2) {
-        j["type"] = "button";
-        j["value"] =
-            static_cast<int>(std::get<afterhours::input::GamepadButton>(input));
-    }
-    return j;
+    return afterhours::input_binding_codec::encode(input);
 }
 
-// Convert JSON to AnyInput
+// Convert JSON to AnyInput: prefers afterhours::input_binding_codec string
+// format, falls back to legacy {type, value} objects for old saved keymaps.
 inline afterhours::input::AnyInput json_to_anyinput(const nlohmann::json& j) {
+    if (j.is_string()) {
+        if (auto decoded = afterhours::input_binding_codec::decode(
+                j.get<std::string>())) {
+            return *decoded;
+        }
+        return 0;
+    }
+    if (!j.is_object() || !j.contains("type")) return 0;
     std::string type = j["type"];
     if (type == "key") {
         return static_cast<afterhours::input::KeyCode>(j["value"].get<int>());

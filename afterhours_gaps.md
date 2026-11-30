@@ -1200,3 +1200,47 @@ save/load (G-M12). Those stay in pharmasea even after onboarding.
   vs hub-of-inboxes in the plugin). `--local` e2e exercises the
   former today; after onboarding it must exercise the latter, or the
   fast CI tier proves a transport the game no longer ships.
+
+## Migration Audit Gaps (afterhours 10-plugin sweep)
+
+Found while auditing and onboarding `warn_once`, `crash_handler`,
+`toast`, `timer`, `world_label`, `intro_sequence`, and
+`input_binding_codec`:
+
+- **G-M01 (`plugins/model_library.h`):** Only ships `TextureRegistry`
+  (byte-hash texture deduplication) and `GLTFBounds` (bounds parser).
+  It does not provide a `raylib::Model` mesh/glTF loader, lazy-load
+  registration (`register_lazy_model` / `get_ref_and_load_if_needed`),
+  or fallback cube handling, so it cannot replace
+  `src/libraries/model_library.h` or `src/engine/gltf_loader.cpp` yet.
+- **G-M02 (`plugins/trigger_volume.h`):** `trigger_volume::Volume`
+  tracks `entrants`/`entered`/`exited` and an exponential `presence`
+  float, but lacks linear dwell-time accumulation
+  (`completion_time_passed / completion_time_max`), a separate
+  cooldown timer, a `GateTriggerWhileOccupied` re-entry latch, and
+  network-serializable validation state (`last_validation_result`)
+  required by `IsTriggerArea`.
+- **G-M03 (`plugins/pathfinding.h`):** Specializes
+  `std::hash<Vector2Type>` at global scope (collides if a host
+  already specializes `std::hash<raylib::Vector2>`), and its
+  `CanPathfind` component stores a `std::deque<Vec2>` without
+  `zpp::bits` serialization support, blocking drop-in replacement of
+  pharmasea's `CanPathfind` + `PathRequestManager`.
+- **G-M04 (`plugins/intro_sequence.h`):** `IntroSequence::Step`
+  advances strictly by fixed `fade_in` / `hold` / `fade_out`
+  durations (plus `wait_for_progress`), with no completion-predicate
+  callback for animation-driven steps (e.g. sprite-atlas intro scenes
+  like `LogoIntroScene` / `RaylibIntroScene` that finish on their
+  final frame). Used `IntroSequence` for `LoadingProgress` in
+  `src/preload.cpp`, keeping `IntroRunner` for the animated splash
+  scenes until a `done` predicate is supported.
+- **G-M05 (`plugins/ui` + `window_manager` HiDPI):** On macOS Retina
+  with `graphics::Config::hidpi = false`, `raylib::GetRenderWidth()`
+  stays 1× while `raylib::GetWindowScaleDPI()` reports 2×, so
+  `input_system.h`'s `window_to_content()` divides `GetRenderWidth()`
+  by `dpi` (halving the apparent window size) and doubles mouse
+  coordinates inside the top-left quadrant. Fixed in pharmasea by
+  enabling `cfg.hidpi = true`, but `input_system.h` should guard
+  against `hidpi = false` (e.g. compare `GetRenderWidth()` vs
+  `GetScreenWidth()` instead of unconditionally dividing by DPI).
+

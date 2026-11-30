@@ -11,6 +11,7 @@ extern bool disable_models_flag;
 
 #include "afterhours/src/font_helper.h"
 #include "afterhours/src/plugins/files.h"
+#include "afterhours/src/plugins/intro_sequence.h"
 #include "dataclass/ingredient.h"
 #include "dataclass/settings.h"
 #include "engine/keymap.h"
@@ -362,30 +363,39 @@ void run_intro_animations(const raylib::Font& font,
 }
 
 struct LoadingProgress {
-    PrimaryIntroScene* primary_scene = nullptr;
-    IntroRunner runner;
+    PrimaryIntroScene primary_scene;
+    afterhours::IntroSequence sequence;
     int total_units = 0;
     int completed = 0;
     std::chrono::steady_clock::time_point last_draw{};
 
     LoadingProgress(const raylib::Font& font)
-        : primary_scene(nullptr),
-          runner(make_intro_scenes(font, false, primary_scene)),
-          total_units(0),
-          completed(0) {}
+        : primary_scene(font), total_units(0), completed(0) {
+        sequence.add(afterhours::IntroSequence::Step{
+            .fade_in = 0.0f,
+            .hold = 0.0f,
+            .fade_out = 0.0f,
+            .skippable = false,
+            .wait_for_progress = true,
+            .draw = [this](float) {
+                primary_scene.update(raylib::GetFrameTime(),
+                                     sequence.progress());
+            },
+        });
+    }
 
     void render_initial_frame() {
         if (HEADLESS) return;
-        runner.update(raylib::GetFrameTime(), 0.0F);
+        sequence.set_progress(0.0f);
+        sequence.update(raylib::GetFrameTime());
+        sequence.draw();
         last_draw = std::chrono::steady_clock::now();
     }
 
     void set_total(int total) { total_units = total; }
 
     void set_status(const std::string& text) {
-        if (primary_scene != nullptr) {
-            primary_scene->set_status_text(text);
-        }
+        primary_scene.set_status_text(text);
     }
 
     void tick() {
@@ -404,8 +414,9 @@ struct LoadingProgress {
             if (since_ms >= 33) {
                 float progress = static_cast<float>(completed) /
                                  static_cast<float>(total_units);
-                float dt = raylib::GetFrameTime();
-                runner.update(dt, progress);
+                sequence.set_progress(progress);
+                sequence.update(raylib::GetFrameTime());
+                sequence.draw();
                 last_draw = now;
             }
         }
@@ -413,9 +424,10 @@ struct LoadingProgress {
 
     void finish() {
         if (HEADLESS) return;
-        float dt = raylib::GetFrameTime();
-        runner.update(dt, 1.0F);
-        runner.finish_all();
+        sequence.set_progress(1.0f);
+        sequence.update(raylib::GetFrameTime());
+        sequence.draw();
+        primary_scene.finish();
     }
 };
 }  // namespace
