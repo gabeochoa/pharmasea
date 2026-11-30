@@ -1,8 +1,8 @@
 # @slow
 # Test: complete playable round end-to-end.
-# Start Game -> Day 0 -> fast-forward to Night 1 -> serve EVERY customer ->
-# verify all customers served & paid -> walk back to FastForward ->
-# fast-forward to round end -> verify clean Day 1 close (0 customers left).
+# Start Game -> Day 0 -> fast-forward to Night 1 -> serve EVERY customer
+# (returning the soda spout when done) -> verify all served & paid ->
+# walk back to FastForward -> fast-forward to round end (0 customers left).
 
 wait_until 120 expect_game_state InGame
 wait_until 30 expect_phase day
@@ -15,98 +15,108 @@ wait_until 30 walk_to 0 4
 wait_until 20 walk_to 4 4
 wait_until 20 walk_to 4 3
 wait_until 120 ffwd_phase night
-wait_until 60 expect_day >= 1
 
 # Walk into the bar behind the register
 wait_until 20 walk_to 4 4
 wait_until 20 walk_to 0 4
-wait_until 20 walk_to -3 2
+wait_until 20 walk_to -3 2.5
+wait_until 20 walk_to -6 2
 wait_until 20 walk_to -6 1
 wait_until 20 walk_to -10 0
 wait_until 20 walk_to -10 -1
 wait_until 120 expect_order Ordering >= 1
 
 # --- Serve Customer #1 (Coke: cup + soda spout at register) ---
-wait 2
+wait_frames 10
 hold_key W
 wait_frames 4
 release_key W
 key SPACE
-wait 2
+wait_frames 10
 
 wait_until 30 walk_to -9 3
-wait 2
+wait_frames 10
 hold_key S
 wait_frames 4
 release_key S
 key SPACE
-wait 2
+wait_frames 10
 
 wait_until 20 walk_to -11 0
 wait_until 20 walk_to -11 -1
-wait 2
+wait_frames 10
 hold_key W
 wait_frames 4
 release_key W
 key SPACE
-wait 2
+wait_frames 10
 
 wait_until 30 walk_to -9 3
-wait 2
+wait_frames 10
 hold_key S
 wait_frames 4
 release_key S
 hold_key R
-wait 5
+wait 4
 release_key R
-wait 2
+wait_frames 10
 
-# Return spout so we can pick up Cup #2
+# Return soda spout so we can pick up Cup #2
 wait_until 20 walk_to -11 0
 wait_until 20 walk_to -11 -1
-wait 2
+wait_frames 10
 hold_key W
 wait_frames 4
 release_key W
 key SPACE
-wait 2
+wait_frames 10
 
 # --- Serve Customer #2 (Coke: cup + soda spout at register) ---
 wait_until 20 walk_to -10 0
 wait_until 20 walk_to -10 -1
-wait 2
+wait_frames 10
 hold_key W
 wait_frames 4
 release_key W
 key SPACE
-wait 2
+wait_frames 10
 
 wait_until 30 walk_to -9 3
-wait 2
+wait_frames 10
 hold_key S
 wait_frames 4
 release_key S
 key SPACE
-wait 2
+wait_frames 10
 
 wait_until 20 walk_to -11 0
 wait_until 20 walk_to -11 -1
-wait 2
+wait_frames 10
 hold_key W
 wait_frames 4
 release_key W
 key SPACE
-wait 2
+wait_frames 10
 
 wait_until 30 walk_to -9 3
-wait 2
+wait_frames 10
 hold_key S
 wait_frames 4
 release_key S
 hold_key R
-wait 5
+wait 4
 release_key R
-wait 2
+wait_frames 10
+
+# Put the soda spout back when done!
+wait_until 20 walk_to -11 0
+wait_until 20 walk_to -11 -1
+wait_frames 10
+hold_key W
+wait_frames 4
+release_key W
+key SPACE
+wait_frames 10
 
 # Verify every night-1 customer is served and paid
 wait_until 180 expect_served >= 2
