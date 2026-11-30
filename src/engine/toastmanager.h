@@ -26,6 +26,7 @@ struct ToastMsg {
 
 // C++17 inline variable: one shared instance across translation units.
 inline std::vector<ToastMsg> TOASTS;
+inline int TOASTS_DRAWN_LAST_FRAME = 0;
 
 namespace toasts {
 

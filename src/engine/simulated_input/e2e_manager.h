@@ -40,7 +40,10 @@
 #include "../runtime_globals.h"
 #include "../settings.h"
 #include "../statemanager.h"
+#include "../toastmanager.h"
+#include "../../libraries/model_library.h"
 #include "../../system/core/system_manager.h"
+#include "../../system/rendering/rendering_system.h"
 
 namespace e2e_manager {
 
@@ -229,6 +232,41 @@ EvalResult eval_expect(testing::PendingE2ECommand& cmd) {
         }
         if (apply_op(op, actual, expected)) return passed();
         return mismatch("expected modeltest exhibits " + op + " " +
+                        std::to_string(expected) + " but was " +
+                        std::to_string(actual));
+    }
+    if (cmd.name == "expect_toasts_drawn") {
+        std::string op;
+        long expected = 0;
+        if (!parse_op_count(cmd.args, 0, op, expected))
+            return malformed("expect_toasts_drawn requires [op] <count>");
+        long actual = static_cast<long>(TOASTS_DRAWN_LAST_FRAME);
+        if (apply_op(op, actual, expected)) return passed();
+        return mismatch("expected toasts drawn " + op + " " +
+                        std::to_string(expected) + " but was " +
+                        std::to_string(actual));
+    }
+    if (cmd.name == "expect_world_labels") {
+        std::string op;
+        long expected = 0;
+        if (!parse_op_count(cmd.args, 0, op, expected))
+            return malformed("expect_world_labels requires [op] <count>");
+        long actual = static_cast<long>(
+            system_manager::g_world_labels_drawn_last);
+        if (apply_op(op, actual, expected)) return passed();
+        return mismatch("expected world labels drawn " + op + " " +
+                        std::to_string(expected) + " but was " +
+                        std::to_string(actual));
+    }
+    if (cmd.name == "expect_models_loaded") {
+        std::string op;
+        long expected = 0;
+        if (!parse_op_count(cmd.args, 0, op, expected))
+            return malformed("expect_models_loaded requires [op] <count>");
+        long actual =
+            ENABLE_MODELS ? static_cast<long>(ModelLibrary::get().size()) : 0;
+        if (apply_op(op, actual, expected)) return passed();
+        return mismatch("expected models loaded " + op + " " +
                         std::to_string(expected) + " but was " +
                         std::to_string(actual));
     }
@@ -524,6 +562,9 @@ void register_custom_commands(afterhours::SystemManager& sm) {
     testing::register_command(sm, "expect_phase", expect);
     testing::register_command(sm, "expect_entity", expect);
     testing::register_command(sm, "expect_modeltest", expect);
+    testing::register_command(sm, "expect_toasts_drawn", expect);
+    testing::register_command(sm, "expect_world_labels", expect);
+    testing::register_command(sm, "expect_models_loaded", expect);
     testing::register_command(sm, "expect_order", expect);
     testing::register_command(sm, "expect_served", expect);
     testing::register_command(sm, "expect_money", expect);
@@ -735,6 +776,30 @@ void register_custom_commands(afterhours::SystemManager& sm) {
     testing::register_command(sm, "stop_bypass",
                               [](testing::PendingE2ECommand& cmd) {
                                   BYPASS_MENU = false;
+                                  cmd.consume();
+                              });
+    testing::register_command(sm, "push_toast",
+                              [](testing::PendingE2ECommand& cmd) {
+                                  if (cmd.args.size() < 2) {
+                                      cmd.fail(
+                                          "push_toast requires <info|warning|error> <text>");
+                                      return;
+                                  }
+                                  AnnouncementType t = AnnouncementType::Message;
+                                  const std::string kind = to_lower(cmd.args[0]);
+                                  if (kind == "warning" || kind == "warn") {
+                                      t = AnnouncementType::Warning;
+                                  } else if (kind == "error" || kind == "err") {
+                                      t = AnnouncementType::Error;
+                                  }
+                                  std::string msg;
+                                  for (size_t i = 1; i < cmd.args.size(); ++i) {
+                                      if (i > 1) msg += ' ';
+                                      msg += cmd.args[i];
+                                  }
+                                  TOASTS.push_back({.msg = msg,
+                                                    .type = t,
+                                                    .timeToShow = 5.f});
                                   cmd.consume();
                               });
 }

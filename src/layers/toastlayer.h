@@ -14,11 +14,15 @@ struct ToastLayer : public BaseGameRendererLayer {
     virtual void onUpdate(float dt) override { toasts::update(dt); }
 
     virtual bool shouldSkipRender() override {
-        if (TOASTS.empty()) return true;
+        if (TOASTS.empty()) {
+            TOASTS_DRAWN_LAST_FRAME = 0;
+            return true;
+        }
         return false;
     }
 
     virtual void onDrawUI(float) override {
+        TOASTS_DRAWN_LAST_FRAME = 0;
         using namespace ui;
         auto window = Rectangle{0, 0, WIN_WF(), WIN_HF()};
 
@@ -75,6 +79,7 @@ struct ToastLayer : public BaseGameRendererLayer {
             colored_text(Widget{spot},
                          (TODO_TRANSLATE(toast.msg, TodoReason::ServerString)),
                          t_font_color);
+            TOASTS_DRAWN_LAST_FRAME++;
 
             i--;
             if (i < 0) break;

@@ -1,0 +1,7 @@
+# Baseline E2E (08_pathfinding): 01_bar_walkable_spawn
+
+wait_until 60 expect_game_state Lobby
+wait_until 60 expect_game_state InGame
+wait_until 30 walk_to 0 4
+wait_frames 5
+screenshot 01_bar_walkable_spawn

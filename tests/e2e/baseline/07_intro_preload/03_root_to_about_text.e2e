@@ -1,0 +1,8 @@
+# Baseline E2E (07_intro_preload): 03_root_to_about_text
+
+stop_bypass
+wait_until 30 expect_menu_state Root
+click 260 615
+wait_until 10 expect_menu_state About
+wait_frames 5
+screenshot 03_root_to_about_text

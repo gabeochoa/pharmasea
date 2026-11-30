@@ -1,0 +1,7 @@
+# Baseline E2E (01_toasts): 03_toast_error
+
+wait_until 60 expect_game_state Lobby
+push_toast error Error baseline toast
+wait_frames 5
+wait_until 5 expect_toasts_drawn == 1
+screenshot 03_toast_error

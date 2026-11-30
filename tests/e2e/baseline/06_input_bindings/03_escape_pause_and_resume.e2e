@@ -1,0 +1,9 @@
+# Baseline E2E (06_input_bindings): 03_escape_pause_and_resume
+
+wait_until 90 expect_game_state InGame
+key ESCAPE
+wait_until 10 expect_game_state Paused
+wait_frames 5
+screenshot 03_escape_pause_and_resume
+key ESCAPE
+wait_until 10 expect_game_state InGame

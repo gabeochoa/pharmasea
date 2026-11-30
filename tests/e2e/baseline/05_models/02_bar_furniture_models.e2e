@@ -1,0 +1,7 @@
+# Baseline E2E (05_models): 02_bar_furniture_models
+
+wait_until 90 expect_game_state InGame
+wait_until 20 walk_to 0 4
+wait_frames 5
+wait_until 5 expect_models_loaded >= 80
+screenshot 02_bar_furniture_models

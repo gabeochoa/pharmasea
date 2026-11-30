@@ -1,3 +1,4 @@
+// E2E & replay input update bridge (v2).
 #include "simulated_input.h"
 
 #include "bypass_helper.h"

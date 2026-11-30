@@ -1,0 +1,8 @@
+# Baseline E2E (08_pathfinding): 02_walk_to_fast_forward
+
+wait_until 90 expect_game_state InGame
+wait_until 20 walk_to 5 4
+wait_until 20 walk_to 4 4
+wait_until 20 walk_to 4 3
+wait_frames 5
+screenshot 02_walk_to_fast_forward

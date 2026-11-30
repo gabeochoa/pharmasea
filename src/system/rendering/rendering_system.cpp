@@ -45,6 +45,7 @@ void draw_billboard_from_texture_or_atlas(raylib::Camera3D camera,
                                           const std::string& texture_name,
                                           vec3 position, float size,
                                           raylib::Color tint = raylib::WHITE) {
+    system_manager::g_world_labels_drawn_frame++;
     // Check atlases first
     const char* atlas_names[] = {"keyboard_atlas", "xbox_atlas", "drinks_atlas",
                                  "upgrades_atlas"};
@@ -751,6 +752,7 @@ void render_trigger_area(const Entity& entity, float dt) {
             .color = WHITE,
         };
         raylib::DrawText3D(titleConfig);
+        system_manager::g_world_labels_drawn_frame++;
 
         auto text =
             fmt::format("{}/{}", ita.active_entrants(), ita.min_req_entrants());
@@ -975,6 +977,7 @@ void render_floor_marker(const Entity& entity, float) {
     };
 
     raylib::DrawText3D(textConfig);
+    system_manager::g_world_labels_drawn_frame++;
 
     // we dont need this since the caller of render_floor_marker doesnt
     // return render_simple_normal(entity, dt);
@@ -1195,6 +1198,7 @@ void render_price(const Entity& entity, float) {
 }
 
 void render_machine_name(const Entity& entity, int font_size = 200) {
+    system_manager::g_world_labels_drawn_frame++;
     if (entity.is_missing<IsSolid>()) return;
     if (entity.is_missing<Transform>()) return;
     // not really a point to show "wall" on every wall
@@ -1541,6 +1545,8 @@ void flush_model_instances() {
 }
 
 void on_frame_start() {
+    g_world_labels_drawn_last = g_world_labels_drawn_frame;
+    g_world_labels_drawn_frame = 0;
 #if LOG_RENDER_ENT_COUNT
     log_warn("num entities drawn: {}", num_ents_drawn);
     num_ents_drawn = 0;

@@ -1,0 +1,7 @@
+# Baseline E2E (04_world_labels): 01_lobby_trigger_labels
+
+wait_until 60 expect_game_state Lobby
+wait_until 30 expect_entity Furniture >= 1
+wait_frames 5
+wait_until 5 expect_world_labels >= 1
+screenshot 01_lobby_trigger_labels

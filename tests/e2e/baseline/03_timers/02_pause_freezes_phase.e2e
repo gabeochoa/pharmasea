@@ -1,0 +1,11 @@
+# Baseline E2E (03_timers): 02_pause_freezes_phase
+
+wait_until 90 expect_game_state InGame
+wait_until 15 expect_phase day
+key ESCAPE
+wait_until 10 expect_game_state Paused
+wait 2
+screenshot 02_pause_freezes_phase
+key ESCAPE
+wait_until 10 expect_game_state InGame
+wait_until 10 expect_phase day

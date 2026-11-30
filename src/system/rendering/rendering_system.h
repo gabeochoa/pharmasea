@@ -23,6 +23,8 @@ struct SystemManager;
 }  // namespace afterhours
 
 namespace system_manager {
+inline int g_world_labels_drawn_frame = 0;
+inline int g_world_labels_drawn_last = 0;
 
 void register_render_systems(afterhours::SystemManager& systems);
 
