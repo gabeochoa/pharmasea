@@ -45,10 +45,10 @@
         //     "rotation_angle": 0.0
         // },
         {
-            "folder": "models/converted/kennynl",
-            "filename": "boxOpen.obj",
+            "folder": "models/generated",
+            "filename": "open_cupboard.gltf",
             "library_name": "open_cupboard",
-            "size_scale": 4.0,
+            "size_scale": 1.0,
             "position_offset": [
                 0,
                 -0.5,
@@ -57,10 +57,10 @@
             "rotation_angle": 0.0
         },
         {
-            "folder": "models/converted/kennynl",
-            "filename": "box.obj",
+            "folder": "models/generated",
+            "filename": "cupboard.gltf",
             "library_name": "cupboard",
-            "size_scale": 4.0,
+            "size_scale": 1.0,
             "position_offset": [
                 0,
                 -0.5,

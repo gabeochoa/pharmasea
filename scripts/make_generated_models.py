@@ -27,6 +27,7 @@ MODULES = [
     "vomit",
     "mop",
     "bar_items",
+    "cupboard",
     "drinks",
 ]
 
