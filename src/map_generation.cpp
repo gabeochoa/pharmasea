@@ -234,14 +234,24 @@ void Map::generate_model_test_map() {
             }
 
             break;
-            case EntityType::FruitBasket:
+            case EntityType::FruitBasket: {
                 furniture::make_fruit_basket(entity, location,
                                              mtmi.index.value());
-                break;
-            case EntityType::SingleAlcohol:
+                // Spawn the displayed fruit immediately so it renders in
+                // ModelTest (in-round container backfill does not run there).
+                Entity& item = EntityHelper::createItem(
+                    EntityType::Fruit, vec::to3(location),
+                    static_cast<int>(mtmi.index.value()));
+                entity.get<CanHoldItem>().update(item, entity.id);
+            } break;
+            case EntityType::SingleAlcohol: {
                 furniture::make_single_alcohol(entity, location,
                                                mtmi.index.value());
-                break;
+                Entity& item = EntityHelper::createItem(
+                    EntityType::Alcohol, vec::to3(location),
+                    static_cast<int>(mtmi.index.value()));
+                entity.get<CanHoldItem>().update(item, entity.id);
+            } break;
             case EntityType::Vomit:
                 furniture::make_vomit(entity, SpawnInfo{location, true});
                 break;
