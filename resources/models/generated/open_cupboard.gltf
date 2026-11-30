@@ -69,7 +69,7 @@
     {
       "bufferView": 0,
       "componentType": 5126,
-      "count": 792,
+      "count": 600,
       "type": "VEC3",
       "min": [
         -0.47,
@@ -78,26 +78,26 @@
       ],
       "max": [
         0.47,
-        1.14,
+        0.92,
         0.5994746755927075
       ]
     },
     {
       "bufferView": 1,
       "componentType": 5126,
-      "count": 792,
+      "count": 600,
       "type": "VEC2"
     },
     {
       "bufferView": 2,
       "componentType": 5126,
-      "count": 792,
+      "count": 600,
       "type": "VEC3"
     },
     {
       "bufferView": 3,
       "componentType": 5123,
-      "count": 1308,
+      "count": 972,
       "type": "SCALAR"
     }
   ],
@@ -105,31 +105,31 @@
     {
       "buffer": 0,
       "byteOffset": 0,
-      "byteLength": 9504,
+      "byteLength": 7200,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteOffset": 9504,
-      "byteLength": 6336,
+      "byteOffset": 7200,
+      "byteLength": 4800,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteOffset": 15840,
-      "byteLength": 9504,
+      "byteOffset": 12000,
+      "byteLength": 7200,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteOffset": 25344,
-      "byteLength": 2616,
+      "byteOffset": 19200,
+      "byteLength": 1944,
       "target": 34963
     }
   ],
   "buffers": [
     {
-      "byteLength": 27960,
+      "byteLength": 21144,
       "uri": "open_cupboard.bin"
     }
   ]

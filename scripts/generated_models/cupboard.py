@@ -55,10 +55,8 @@ def _make_cupboard(is_open: bool) -> Model:
         m.add(rot_y(rdoor, 65, about=(0.38, 0.0, 0.40)), "wood")
         m.add(rot_y(rknob, 65, about=(0.38, 0.0, 0.40)), "brass")
 
-    # Glassware drying mat + 2x2 neat pub glasses on top counter
+    # Subtle rubber bar mat on top counter (the game renders the live cup on top)
     m.add(cbox(0.0, 0.90, -0.02, 0.70, 0.02, 0.64), "rubber")
-    for gx, gz in [(-0.18, -0.15), (0.18, -0.15), (-0.18, 0.15), (0.18, 0.15)]:
-        m.add(cyl((gx, 0.92, gz), (gx, 1.14, gz), 0.08, 0.105, 8), "glass")
 
     return m
 

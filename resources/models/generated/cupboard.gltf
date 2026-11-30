@@ -69,7 +69,7 @@
     {
       "bufferView": 0,
       "componentType": 5126,
-      "count": 504,
+      "count": 312,
       "type": "VEC3",
       "min": [
         -0.47,
@@ -78,26 +78,26 @@
       ],
       "max": [
         0.47,
-        1.14,
+        0.92,
         0.47250000000000003
       ]
     },
     {
       "bufferView": 1,
       "componentType": 5126,
-      "count": 504,
+      "count": 312,
       "type": "VEC2"
     },
     {
       "bufferView": 2,
       "componentType": 5126,
-      "count": 504,
+      "count": 312,
       "type": "VEC3"
     },
     {
       "bufferView": 3,
       "componentType": 5123,
-      "count": 804,
+      "count": 468,
       "type": "SCALAR"
     }
   ],
@@ -105,31 +105,31 @@
     {
       "buffer": 0,
       "byteOffset": 0,
-      "byteLength": 6048,
+      "byteLength": 3744,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteOffset": 6048,
-      "byteLength": 4032,
+      "byteOffset": 3744,
+      "byteLength": 2496,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteOffset": 10080,
-      "byteLength": 6048,
+      "byteOffset": 6240,
+      "byteLength": 3744,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteOffset": 16128,
-      "byteLength": 1608,
+      "byteOffset": 9984,
+      "byteLength": 936,
       "target": 34963
     }
   ],
   "buffers": [
     {
-      "byteLength": 17736,
+      "byteLength": 10920,
       "uri": "cupboard.bin"
     }
   ]
