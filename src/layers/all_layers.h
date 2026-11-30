@@ -19,5 +19,4 @@
 #include "layers/settingslayer.h"
 #include "layers/streamersafelayer.h"
 #include "layers/toastlayer.h"
-#include "layers/uitestlayer.h"
 #include "layers/versionlayer.h"
