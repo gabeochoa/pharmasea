@@ -131,33 +131,74 @@ void SettingsLayer::draw_footer(afterhours::Entity& root,
 void SettingsLayer::draw_base_screen(afterhours::Entity& root,
                                      afterhours_ui::Context& ctx, float) {
     auto window = Rectangle{0, 0, WIN_WF(), WIN_HF()};
-    auto content = rect::tpad(window, 20);
-    content = rect::lpad(content, 10);
+    auto content = rect::tpad(window, 14);
+    content = rect::lpad(content, 8);
+    auto footer_content = rect::lpad(rect::tpad(window, 20), 10);
+    auto [_old_rows, footer] = rect::hsplit(footer_content, 80);
 
-    auto [rows, footer] = rect::hsplit(content, 80);
+    // Two-page open leather menu layout
+    const float margin_x = WIN_WF() * 0.08f;
+    const float gap_x = 28.f;
+    const float card_top = WIN_HF() * 0.12f;
+    const float card_h = WIN_HF() * 0.68f;
+    const float card_w = (WIN_WF() - margin_x * 2.f - gap_x) * 0.5f;
 
-    // Leather-bound menu card framing the settings list
+    const Rectangle left_card{margin_x, card_top, card_w, card_h};
+    const Rectangle right_card{margin_x + card_w + gap_x, card_top, card_w,
+                               card_h};
+
+    afterhours_ui::panel(ctx, root, 308, left_card,
+                         raylib::Color{56, 36, 33, 255});
+    afterhours_ui::panel(ctx, root, 309, right_card,
+                         raylib::Color{56, 36, 33, 255});
+
+    // Column headers
+    const float hdr_h = 44.f;
+    const float pad_x = 24.f;
+    const float pad_y = 18.f;
+    afterhours_ui::svg_text(
+        ctx, root, 306,
+        Rectangle{left_card.x + pad_x, left_card.y + pad_y,
+                  left_card.width - pad_x * 2.f, hdr_h},
+        "Audio & General", 28.f, true);
+    afterhours_ui::svg_text(
+        ctx, root, 307,
+        Rectangle{right_card.x + pad_x, right_card.y + pad_y,
+                  right_card.width - pad_x * 2.f, hdr_h},
+        "Display & Video", 28.f, true);
+
+    const Rectangle left_body{left_card.x + pad_x,
+                              left_card.y + pad_y + hdr_h + 8.f,
+                              left_card.width - pad_x * 2.f,
+                              left_card.height - pad_y * 2.f - hdr_h - 14.f};
+    const Rectangle right_body{right_card.x + pad_x,
+                               right_card.y + pad_y + hdr_h + 8.f,
+                               right_card.width - pad_x * 2.f,
+                               right_card.height - pad_y * 2.f - hdr_h - 14.f};
+
+    // Left column: 6 audio & general rows
     {
-        auto card = Rectangle{content.x - 16.f, content.y - 12.f,
-                              content.width * 0.78f, rows.height * 0.88f};
-        afterhours_ui::panel(ctx, root, 309, card,
-                             raylib::Color{56, 36, 33, 255});
-    }
+        auto [master_vol, music_vol, sfx_vol, ui_theme, resolution, language] =
+            rect::hsplit<6>(left_body, 14);
 
-    {
-        auto [master_vol, music_vol, sfx_vol, ui_theme, resolution, language,
-              streamer, postprocessing, lighting, snapCamera, vsync,
-              fullscreen, borderless] =
-            rect::hsplit<13>(rect::bpad(rows, 85), 20);
+        auto row_parts = [](Rectangle row) {
+            const float label_w = row.width * 0.44f;
+            const float gap = 14.f;
+            const float ctrl_h = std::min(row.height, 36.f);
+            const float ctrl_y = row.y + (row.height - ctrl_h) * 0.5f;
+            return std::pair<Rectangle, Rectangle>{
+                Rectangle{row.x, row.y, label_w, row.height},
+                Rectangle{row.x + label_w + gap, ctrl_y,
+                          row.width - label_w - gap, ctrl_h}};
+        };
 
         {
-            auto [label, control] = rect::vsplit(master_vol, 30);
-            control = rect::rpad(control, 30);
+            auto [label, control] = row_parts(master_vol);
             afterhours_ui::svg_text(
                 ctx, root, 310, label,
                 translation_lookup(
                     TranslatableString(strings::i18n::MASTER_VOLUME)),
-                22.f);
+                21.f);
             float val = Settings::get().data.master_volume;
             if (afterhours_ui::slider(ctx, root, 311, control, val)) {
                 Settings::get().update_master_volume(val);
@@ -165,13 +206,12 @@ void SettingsLayer::draw_base_screen(afterhours::Entity& root,
         }
 
         {
-            auto [label, control] = rect::vsplit(music_vol, 30);
-            control = rect::rpad(control, 30);
+            auto [label, control] = row_parts(music_vol);
             afterhours_ui::svg_text(
                 ctx, root, 312, label,
                 translation_lookup(
                     TranslatableString(strings::i18n::MUSIC_VOLUME)),
-                22.f);
+                21.f);
             float val = Settings::get().data.music_volume;
             if (afterhours_ui::slider(ctx, root, 313, control, val)) {
                 Settings::get().update_music_volume(val);
@@ -179,13 +219,12 @@ void SettingsLayer::draw_base_screen(afterhours::Entity& root,
         }
 
         {
-            auto [label, control] = rect::vsplit(sfx_vol, 30);
-            control = rect::rpad(control, 30);
+            auto [label, control] = row_parts(sfx_vol);
             afterhours_ui::svg_text(
                 ctx, root, 314, label,
                 translation_lookup(
                     TranslatableString(strings::i18n::SOUND_VOLUME)),
-                22.f);
+                21.f);
             float val = Settings::get().data.sound_volume;
             if (afterhours_ui::slider(ctx, root, 315, control, val)) {
                 Settings::get().update_sound_volume(val);
@@ -193,12 +232,11 @@ void SettingsLayer::draw_base_screen(afterhours::Entity& root,
         }
 
         {
-            auto [label, control] = rect::vsplit(ui_theme, 30);
-            control = rect::rpad(control, 30);
+            auto [label, control] = row_parts(ui_theme);
             afterhours_ui::svg_text(
                 ctx, root, 316, label,
                 translation_lookup(TranslatableString(strings::i18n::THEME)),
-                22.f);
+                21.f);
             size_t idx = static_cast<size_t>(
                 std::max(0, Settings::get().get_ui_theme_selected_index()));
             if (afterhours_ui::dropdown(
@@ -209,13 +247,12 @@ void SettingsLayer::draw_base_screen(afterhours::Entity& root,
         }
 
         {
-            auto [label, control] = rect::vsplit(resolution, 30);
-            control = rect::rpad(control, 30);
+            auto [label, control] = row_parts(resolution);
             afterhours_ui::svg_text(
                 ctx, root, 318, label,
                 translation_lookup(
                     TranslatableString(strings::i18n::RESOLUTION)),
-                22.f);
+                21.f);
             size_t idx = static_cast<size_t>(
                 std::max(0, Settings::get().get_current_resolution_index()));
             if (afterhours_ui::dropdown(ctx, root, 319, control,
@@ -227,12 +264,11 @@ void SettingsLayer::draw_base_screen(afterhours::Entity& root,
         }
 
         {
-            auto [label, control] = rect::vsplit(language, 30);
-            control = rect::rpad(control, 30);
+            auto [label, control] = row_parts(language);
             afterhours_ui::svg_text(
                 ctx, root, 320, label,
                 translation_lookup(TranslatableString(strings::i18n::LANGUAGE)),
-                22.f);
+                21.f);
             size_t idx = static_cast<size_t>(
                 std::max(0, Settings::get().get_current_language_index()));
             if (afterhours_ui::dropdown(ctx, root, 321, control,
@@ -242,15 +278,30 @@ void SettingsLayer::draw_base_screen(afterhours::Entity& root,
                     static_cast<int>(idx));
             }
         }
+    }
+
+    // Right column: 7 display & video checkboxes
+    {
+        auto [streamer, postprocessing, lighting, snapCamera, vsync, fullscreen,
+              borderless] = rect::hsplit<7>(right_body, 12);
+
+        auto check_parts = [](Rectangle row) {
+            const float box_w = 56.f;
+            const float box_h = std::min(row.height, 34.f);
+            const float box_y = row.y + (row.height - box_h) * 0.5f;
+            const float gap = 14.f;
+            return std::pair<Rectangle, Rectangle>{
+                Rectangle{row.x, row.y, row.width - box_w - gap, row.height},
+                Rectangle{row.x + row.width - box_w, box_y, box_w, box_h}};
+        };
 
         {
-            auto [label, control] = rect::vsplit(streamer, 30);
-            control = rect::rpad(control, 10);
+            auto [label, control] = check_parts(streamer);
             afterhours_ui::svg_text(
                 ctx, root, 322, label,
                 translation_lookup(
                     TranslatableString(strings::i18n::SHOW_SAFE_BOX)),
-                22.f);
+                21.f);
             bool val = Settings::get().data.show_streamer_safe_box;
             if (afterhours_ui::checkbox(ctx, root, 323, control, val)) {
                 Settings::get().update_streamer_safe_box(val);
@@ -258,13 +309,12 @@ void SettingsLayer::draw_base_screen(afterhours::Entity& root,
         }
 
         {
-            auto [label, control] = rect::vsplit(postprocessing, 30);
-            control = rect::rpad(control, 10);
+            auto [label, control] = check_parts(postprocessing);
             afterhours_ui::svg_text(
                 ctx, root, 324, label,
                 translation_lookup(
                     TranslatableString(strings::i18n::ENABLE_PPS)),
-                22.f);
+                21.f);
             bool val = Settings::get().data.enable_postprocessing;
             if (afterhours_ui::checkbox(ctx, root, 325, control, val)) {
                 Settings::get().update_post_processing_enabled(val);
@@ -272,13 +322,12 @@ void SettingsLayer::draw_base_screen(afterhours::Entity& root,
         }
 
         {
-            auto [label, control] = rect::vsplit(lighting, 30);
-            control = rect::rpad(control, 10);
+            auto [label, control] = check_parts(lighting);
             afterhours_ui::svg_text(
                 ctx, root, 326, label,
                 translation_lookup(
                     TranslatableString(strings::i18n::ENABLE_LIGHTING)),
-                22.f);
+                21.f);
             bool val = Settings::get().data.enable_lighting;
             if (afterhours_ui::checkbox(ctx, root, 327, control, val)) {
                 Settings::get().update_lighting_enabled(val);
@@ -286,13 +335,12 @@ void SettingsLayer::draw_base_screen(afterhours::Entity& root,
         }
 
         {
-            auto [label, control] = rect::vsplit(snapCamera, 30);
-            control = rect::rpad(control, 10);
+            auto [label, control] = check_parts(snapCamera);
             afterhours_ui::svg_text(
                 ctx, root, 328, label,
                 translation_lookup(
                     TranslatableString(strings::i18n::SNAP_CAMERA)),
-                22.f);
+                21.f);
             bool val = Settings::get().data.snapCameraTo90;
             if (afterhours_ui::checkbox(ctx, root, 329, control, val)) {
                 Settings::get().data.snapCameraTo90 = val;
@@ -300,13 +348,12 @@ void SettingsLayer::draw_base_screen(afterhours::Entity& root,
         }
 
         {
-            auto [label, control] = rect::vsplit(fullscreen, 30);
-            control = rect::rpad(control, 10);
+            auto [label, control] = check_parts(fullscreen);
             afterhours_ui::svg_text(
                 ctx, root, 330, label,
                 translation_lookup(
                     TranslatableString(strings::i18n::FULLSCREEN)),
-                22.f);
+                21.f);
             bool val = Settings::get().data.isFullscreen;
             if (afterhours_ui::checkbox(ctx, root, 331, control, val)) {
                 Settings::get().update_fullscreen(val);
@@ -314,10 +361,9 @@ void SettingsLayer::draw_base_screen(afterhours::Entity& root,
         }
 
         {
-            auto [label, control] = rect::vsplit(borderless, 30);
-            control = rect::rpad(control, 10);
+            auto [label, control] = check_parts(borderless);
             afterhours_ui::svg_text(ctx, root, 332, label, "Borderless window",
-                                    22.f);
+                                    21.f);
             bool val = Settings::get().borderless_windowed;
             if (afterhours_ui::checkbox(ctx, root, 333, control, val)) {
                 Settings::get().update_borderless_windowed(val);
@@ -325,13 +371,12 @@ void SettingsLayer::draw_base_screen(afterhours::Entity& root,
         }
 
         {
-            auto [label, control] = rect::vsplit(vsync, 30);
-            control = rect::rpad(control, 10);
+            auto [label, control] = check_parts(vsync);
             afterhours_ui::svg_text(
                 ctx, root, 334, label,
                 translation_lookup(
                     TranslatableString(strings::i18n::VSYNC_ENABLED)),
-                22.f);
+                21.f);
             bool val = Settings::get().data.vsync_enabled;
             if (afterhours_ui::checkbox(ctx, root, 335, control, val)) {
                 Settings::get().data.vsync_enabled = val;
