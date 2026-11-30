@@ -72,7 +72,8 @@ void SeedManagerLayer::draw_seed_input(float dt) {
         dt, [&](afterhours::Entity& root, afterhours_ui::Context& ctx) {
             afterhours_ui::panel(ctx, root, 701, popup,
                                  ui::UI_THEME.background);
-            afterhours_ui::svg_text(ctx, root, 702, label, "Enter Seed:", 24.f);
+            afterhours_ui::svg_text(ctx, root, 702, label, "Enter Seed:", 26.f,
+                                    true);
             afterhours_ui::text_input(ctx, root, 703, tf, tempSeed,
                                       network::MAX_NAME_LENGTH);
             if (afterhours_ui::svg_button(ctx, root, 704, randomize,

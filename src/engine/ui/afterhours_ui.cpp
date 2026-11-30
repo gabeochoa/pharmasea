@@ -134,7 +134,7 @@ void sync_theme() {
     theme.focus_ring_offset = 2.0f;
     theme.focus_ring_contrast = false;
     theme.highlight_mode = aui::HighlightMode::FollowsMostRecentInput;
-    theme.roundness = 0.25f;
+    theme.roundness = 0.16f;
     theme.segments = 8;
     imm::ThemeDefaults::get().set_theme(theme);
 }
@@ -212,10 +212,34 @@ void run_screen(float dt,
     afterhours::testing::input_injector::release_scheduled_click();
 }
 
+namespace {
+
+afterhours::Color brass_border_color(uint8_t alpha = 165) {
+    return afterhours::Color{g_theme_accent.r, g_theme_accent.g,
+                             g_theme_accent.b, alpha};
+}
+
+afterhours::Color leather_shadow_color(uint8_t alpha = 155) {
+    return afterhours::Color{12, 6, 4, alpha};
+}
+
+afterhours::Color text_shadow_color() {
+    return afterhours::Color{16, 8, 5, 210};
+}
+
+afterhours::Color recessed_well_color() {
+    return afterhours::Color{
+        static_cast<uint8_t>(std::min(255, int(g_theme_bg.r) + 10)),
+        static_cast<uint8_t>(std::min(255, int(g_theme_bg.g) + 8)),
+        static_cast<uint8_t>(std::min(255, int(g_theme_bg.b) + 7)), 255};
+}
+
+}  // namespace
+
 bool svg_button(Context& ctx, afterhours::Entity& parent, int id,
                 const raylib::Rectangle& rect, const std::string& label,
                 bool transparent) {
-    const float height_ratio = label.size() > 14 ? 0.44f : 0.62f;
+    const float height_ratio = label.size() > 14 ? 0.44f : 0.60f;
     const float font_px =
         std::clamp(rect.height * height_ratio, 14.f, 44.f);
     auto cfg = imm::ComponentConfig{}
@@ -225,13 +249,16 @@ bool svg_button(Context& ctx, afterhours::Entity& parent, int id,
                                                  aui::pixels(rect.height)})
                    .with_font(aui::UIComponent::DEFAULT_FONT, font_px)
                    .with_alignment(aui::TextAlignment::Center)
-                   .with_roundness(0.25f)
-                   .with_custom_text_color(to_ah_color(g_theme_font));
+                   .with_roundness(0.16f)
+                   .with_custom_text_color(to_ah_color(g_theme_font))
+                   .with_text_shadow(text_shadow_color(), 1.5f, 1.5f);
     if (transparent) {
         cfg.with_transparent_bg();
     } else {
         cfg.with_color_usage(aui::Theme::Usage::Primary)
-            .with_custom_hover_bg(to_ah_color(g_theme_secondary));
+            .with_custom_hover_bg(to_ah_color(g_theme_secondary))
+            .with_border(brass_border_color(170), 2.0f)
+            .with_soft_shadow(0.f, 3.f, 7.f, leather_shadow_color(150));
     }
     auto res = imm::button(ctx, imm::mk(parent, id), cfg);
     return static_cast<bool>(res);
@@ -239,10 +266,12 @@ bool svg_button(Context& ctx, afterhours::Entity& parent, int id,
 
 void svg_text(Context& ctx, afterhours::Entity& parent, int id,
               const raylib::Rectangle& rect, const std::string& label,
-              float font_size_px) {
+              float font_size_px, bool accent_color) {
     const float font_px = font_size_px > 0.f
                               ? font_size_px
                               : std::clamp(rect.height * 0.55f, 18.f, 56.f);
+    const auto text_col =
+        accent_color ? to_ah_color(g_theme_accent) : to_ah_color(g_theme_font);
     auto cfg = imm::ComponentConfig{}
                    .with_label(label)
                    .with_absolute_position(rect.x, rect.y)
@@ -251,7 +280,8 @@ void svg_text(Context& ctx, afterhours::Entity& parent, int id,
                    .with_font(aui::UIComponent::DEFAULT_FONT, font_px)
                    .with_alignment(aui::TextAlignment::Left)
                    .with_transparent_bg()
-                   .with_custom_text_color(to_ah_color(g_theme_font));
+                   .with_custom_text_color(text_col)
+                   .with_text_shadow(text_shadow_color(), 1.5f, 1.5f);
     imm::div(ctx, imm::mk(parent, id), cfg);
 }
 
@@ -267,9 +297,15 @@ void label_box(Context& ctx, afterhours::Entity& parent, int id,
                    .with_size(aui::ComponentSize{aui::pixels(rect.width),
                                                  aui::pixels(rect.height)})
                    .with_font(aui::UIComponent::DEFAULT_FONT, font_px)
-                   .with_alignment(aui::TextAlignment::Left)
-                   .with_custom_background(afterhours::Color{0, 0, 0, 200})
-                   .with_custom_text_color(to_ah_color(g_theme_font));
+                   .with_alignment(aui::TextAlignment::Center)
+                   .with_roundness(0.14f)
+                   .with_custom_background(
+                       afterhours::Color{g_theme_bg.r, g_theme_bg.g,
+                                         g_theme_bg.b, 232})
+                   .with_border(brass_border_color(200), 2.5f)
+                   .with_soft_shadow(0.f, 5.f, 12.f, leather_shadow_color(175))
+                   .with_custom_text_color(to_ah_color(g_theme_accent))
+                   .with_text_shadow(text_shadow_color(), 1.5f, 1.5f);
     imm::div(ctx, imm::mk(parent, id), cfg);
 }
 
@@ -280,7 +316,9 @@ void panel(Context& ctx, afterhours::Entity& parent, int id,
                    .with_size(aui::ComponentSize{aui::pixels(rect.width),
                                                  aui::pixels(rect.height)})
                    .with_custom_background(to_ah_color(bg))
-                   .with_roundness(0.15f);
+                   .with_border(brass_border_color(195), 2.5f)
+                   .with_soft_shadow(0.f, 6.f, 14.f, leather_shadow_color(185))
+                   .with_roundness(0.12f);
     imm::div(ctx, imm::mk(parent, id), cfg);
 }
 
@@ -294,8 +332,10 @@ bool checkbox(Context& ctx, afterhours::Entity& parent, int id,
                    .with_font(aui::UIComponent::DEFAULT_FONT, font_px)
                    .with_color_usage(aui::Theme::Usage::Primary)
                    .with_custom_hover_bg(to_ah_color(g_theme_secondary))
-                   .with_roundness(0.25f)
-                   .with_custom_text_color(to_ah_color(g_theme_font));
+                   .with_border(brass_border_color(170), 2.0f)
+                   .with_soft_shadow(0.f, 2.f, 5.f, leather_shadow_color(140))
+                   .with_roundness(0.16f)
+                   .with_custom_text_color(to_ah_color(g_theme_accent));
     auto res = imm::checkbox(ctx, imm::mk(parent, id), value, cfg);
     return static_cast<bool>(res);
 }
@@ -303,7 +343,7 @@ bool checkbox(Context& ctx, afterhours::Entity& parent, int id,
 bool dropdown(Context& ctx, afterhours::Entity& parent, int id,
               const raylib::Rectangle& rect,
               const std::vector<std::string>& options, size_t& selected) {
-    const float font_px = std::clamp(rect.height * 0.6f, 16.f, 36.f);
+    const float font_px = std::clamp(rect.height * 0.56f, 16.f, 36.f);
     auto cfg = imm::ComponentConfig{}
                    .with_absolute_position(rect.x, rect.y)
                    .with_size(aui::ComponentSize{aui::pixels(rect.width),
@@ -311,8 +351,11 @@ bool dropdown(Context& ctx, afterhours::Entity& parent, int id,
                    .with_font(aui::UIComponent::DEFAULT_FONT, font_px)
                    .with_color_usage(aui::Theme::Usage::Primary)
                    .with_custom_hover_bg(to_ah_color(g_theme_secondary))
-                   .with_roundness(0.25f)
-                   .with_custom_text_color(to_ah_color(g_theme_font));
+                   .with_border(brass_border_color(170), 2.0f)
+                   .with_soft_shadow(0.f, 3.f, 6.f, leather_shadow_color(145))
+                   .with_roundness(0.16f)
+                   .with_custom_text_color(to_ah_color(g_theme_font))
+                   .with_text_shadow(text_shadow_color(), 1.2f, 1.2f);
     auto res = imm::dropdown(ctx, imm::mk(parent, id), options, selected, cfg);
     return static_cast<bool>(res);
 }
@@ -323,8 +366,10 @@ bool slider(Context& ctx, afterhours::Entity& parent, int id,
                    .with_absolute_position(rect.x, rect.y)
                    .with_size(aui::ComponentSize{aui::pixels(rect.width),
                                                  aui::pixels(rect.height)})
-                   .with_color_usage(aui::Theme::Usage::Primary)
-                   .with_roundness(0.25f);
+                   .with_color_usage(aui::Theme::Usage::Accent)
+                   .with_border(brass_border_color(150), 1.5f)
+                   .with_soft_shadow(0.f, 2.f, 5.f, leather_shadow_color(130))
+                   .with_roundness(0.18f);
     auto res = imm::slider(ctx, imm::mk(parent, id), value, cfg);
     return static_cast<bool>(res);
 }
@@ -338,8 +383,10 @@ bool text_input(Context& ctx, afterhours::Entity& parent, int id,
                    .with_size(aui::ComponentSize{aui::pixels(rect.width),
                                                  aui::pixels(rect.height)})
                    .with_font(aui::UIComponent::DEFAULT_FONT, font_px)
-                   .with_color_usage(aui::Theme::Usage::Primary)
-                   .with_roundness(0.25f)
+                   .with_custom_background(recessed_well_color())
+                   .with_border(brass_border_color(185), 2.0f)
+                   .with_soft_shadow(0.f, 2.f, 6.f, leather_shadow_color(150))
+                   .with_roundness(0.14f)
                    .with_custom_text_color(to_ah_color(g_theme_font));
     auto res = afterhours::text_input::text_input(ctx, imm::mk(parent, id),
                                                   text, cfg);

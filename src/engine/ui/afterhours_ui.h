@@ -50,7 +50,7 @@ bool svg_button(Context& ctx, afterhours::Entity& parent, int id,
 
 void svg_text(Context& ctx, afterhours::Entity& parent, int id,
               const raylib::Rectangle& rect, const std::string& label,
-              float font_size_px = 0.f);
+              float font_size_px = 0.f, bool accent_color = false);
 
 // Dark-backed label banner (used by RoundEndReasonLayer, etc.).
 void label_box(Context& ctx, afterhours::Entity& parent, int id,

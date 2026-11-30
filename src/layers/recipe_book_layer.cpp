@@ -97,7 +97,8 @@ void RecipeBookLayer::onDrawUI(float dt) {
             afterhours_ui::panel(ctx, root, 601, content,
                                  ui::UI_THEME.background);
             afterhours_ui::panel(ctx, root, 602, right, ui::UI_THEME.secondary);
-            afterhours_ui::svg_text(ctx, root, 603, title, drink_title, 26.f);
+            afterhours_ui::svg_text(ctx, root, 603, title, drink_title, 28.f,
+                                    true);
             for (size_t i = 0; i < ing_names.size(); i++) {
                 afterhours_ui::svg_text(ctx, root, 610 + static_cast<int>(i),
                                         igs[i], ing_names[i], 20.f);

@@ -136,6 +136,14 @@ void SettingsLayer::draw_base_screen(afterhours::Entity& root,
 
     auto [rows, footer] = rect::hsplit(content, 80);
 
+    // Leather-bound menu card framing the settings list
+    {
+        auto card = Rectangle{content.x - 16.f, content.y - 12.f,
+                              content.width * 0.78f, rows.height * 0.88f};
+        afterhours_ui::panel(ctx, root, 309, card,
+                             raylib::Color{56, 36, 33, 255});
+    }
+
     {
         auto [master_vol, music_vol, sfx_vol, ui_theme, resolution, language,
               streamer, postprocessing, lighting, snapCamera, vsync,
