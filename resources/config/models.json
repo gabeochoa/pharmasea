@@ -72,7 +72,7 @@
             "folder": "models/generated",
             "filename": "champagne.gltf",
             "library_name": "champagne",
-            "size_scale": 1.3,
+            "size_scale": 1.65,
             "position_offset": [
                 0,
                 0,
@@ -84,7 +84,7 @@
             "folder": "models/generated",
             "filename": "champagne_open.gltf",
             "library_name": "champagne_open",
-            "size_scale": 1.3,
+            "size_scale": 1.65,
             "position_offset": [
                 0,
                 0,
@@ -109,7 +109,7 @@
             // TODO 
             "filename": "beer_pitcher.gltf",
             "library_name": "beer_pitcher",
-            "size_scale": 1.4,
+            "size_scale": 1.65,
             "position_offset": [
                 0,
                 0,
@@ -245,7 +245,7 @@
             "folder": "models/kaykit/mixedbag",
             "filename": "slushy_machine_blue.gltf",
             "library_name": "soda_machine",
-            "size_scale": 0.5,
+            "size_scale": 0.78,
             "position_offset": [
                 0,
                 -0.5,
@@ -617,7 +617,7 @@
             "folder": "models/generated",
             "filename": "pina_colada.gltf",
             "library_name": "pina_colada",
-            "size_scale": 1.4,
+            "size_scale": 1.65,
             "position_offset": [
                 0,
                 0,
@@ -834,7 +834,7 @@
             "folder": "models/generated",
             "filename": "squirter.gltf",
             "library_name": "squirter",
-            "size_scale": 1.0,
+            "size_scale": 1.22,
             "position_offset": [
                 0,
                 -0.5,
@@ -930,7 +930,7 @@
             "folder": "models/generated",
             "filename": "mop_holder.gltf",
             "library_name": "mop_holder",
-            "size_scale": 1.0,
+            "size_scale": 1.24,
             "position_offset": [
                 0,
                 -0.5,
@@ -954,7 +954,7 @@
             "folder": "models/generated",
             "filename": "jukebox.gltf",
             "library_name": "jukebox",
-            "size_scale": 1.0,
+            "size_scale": 1.2,
             "position_offset": [
                 0,
                 -0.5,
@@ -1094,7 +1094,7 @@
             "folder": "models/generated",
             "filename": "champagne_holder.gltf",
             "library_name": "champagne_holder",
-            "size_scale": 1.0,
+            "size_scale": 1.35,
             "position_offset": [
                 0,
                 -0.5,
@@ -1106,7 +1106,7 @@
             "folder": "models/generated",
             "filename": "single_alcohol.gltf",
             "library_name": "single_alcohol",
-            "size_scale": 1.0,
+            "size_scale": 1.24,
             "position_offset": [
                 0,
                 -0.5,
