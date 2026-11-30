@@ -41,7 +41,7 @@ struct MenuLayer : public Layer {
                 afterhours_ui::svg_text(
                     ctx, root, 1, svg.rect("Title"),
                     translation_lookup(TranslatableString(strings::GAME_NAME)),
-                    52.f, true);
+                    52.f);
 
                 if (afterhours_ui::svg_button(
                         ctx, root, 2, svg.rect("PlayButton"),
