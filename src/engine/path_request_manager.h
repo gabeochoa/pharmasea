@@ -3,7 +3,9 @@
 
 #include <atomic>
 #include <chrono>
+#include <condition_variable>
 #include <functional>
+#include <mutex>
 #include <vector>
 
 #include "../entities/entity.h"
@@ -42,6 +44,8 @@ struct PathRequestManager {
 
     AtomicQueue<PathResponse> response_queue;
     std::atomic<bool> running{false};
+    std::mutex wake_mutex_;
+    std::condition_variable wake_cv_;
 
     bool is_walkable(const vec2& pos);
     std::deque<vec2> find_path(const PathRequest& request);
@@ -49,39 +53,24 @@ struct PathRequestManager {
     static std::thread start();
 
     void run() {
-        // should probably always be about / above whats in the game.h
-        constexpr float desiredFrameRate = 240.0f;
-        constexpr std::chrono::duration<float> fixedTimeStep(1.0f /
-                                                             desiredFrameRate);
-
-        auto previousTime = std::chrono::high_resolution_clock::now();
-        auto currentTime = previousTime;
         while (running.load(std::memory_order_acquire)) {
-            currentTime = std::chrono::high_resolution_clock::now();
-            float duration =
-                std::chrono::duration_cast<std::chrono::duration<float>>(
-                    currentTime - previousTime)
-                    .count();
-            size_t ms = std::chrono::duration_cast<std::chrono::milliseconds>(
-                            currentTime - previousTime)
-                            .count();
-
-            if (ms < 3) {
-                std::this_thread::sleep_for(std::chrono::milliseconds(1));
-            }
-
-            if (duration <= fixedTimeStep.count()) {
-                continue;
-            }
-            previousTime = currentTime;
-
             PathRequest request;
-            while (request_queue.try_pop_front(request)) {
+            bool did_work = false;
+            while (running.load(std::memory_order_acquire) &&
+                   request_queue.try_pop_front(request)) {
+                did_work = true;
                 auto path = find_path(request);
                 response_queue.push_back(PathResponse{
                     .entity_id = request.entity_id,
                     .path = std::move(path),
                     .onComplete = std::move(request.onComplete),
+                });
+            }
+            if (!did_work) {
+                std::unique_lock<std::mutex> lk(wake_mutex_);
+                wake_cv_.wait_for(lk, std::chrono::milliseconds(50), [this]() {
+                    return !running.load(std::memory_order_acquire) ||
+                           !request_queue.empty();
                 });
             }
         }

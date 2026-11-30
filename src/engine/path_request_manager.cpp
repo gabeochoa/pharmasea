@@ -50,6 +50,7 @@ void PathRequestManager::enqueue_request(const PathRequest& request) {
             request.entity_id);
     }
     g_path_request_manager->request_queue.push_back(request);
+    g_path_request_manager->wake_cv_.notify_one();
 }
 
 std::thread PathRequestManager::start() {
@@ -62,6 +63,7 @@ std::thread PathRequestManager::start() {
 void PathRequestManager::stop() {
     if (!g_path_request_manager) return;
     g_path_request_manager->running.store(false, std::memory_order_release);
+    g_path_request_manager->wake_cv_.notify_all();
 }
 
 bool PathRequestManager::is_walkable(const vec2& pos) {

@@ -138,26 +138,33 @@ struct Server {
         if (!running) return false;
 
         auto poll_incoming_messages = [&]() {
-            ISteamNetworkingMessage *incoming_msg = nullptr;
-            // TODO Should we run this for more messages?
+            constexpr int kMaxBatch = 16;
+            ISteamNetworkingMessage *incoming_msgs[kMaxBatch];
             int num_msgs = interface->ReceiveMessagesOnPollGroup(
-                poll_group, &incoming_msg, 1 /* num max messages*/);
+                poll_group, incoming_msgs, kMaxBatch);
             if (num_msgs == 0) return;
             if (num_msgs == -1) {
                 VALIDATE(false, "Failed checking for messages");
                 return;
             }
 
-            std::string cmd;
-            cmd.assign((const char *) incoming_msg->m_pData,
-                       incoming_msg->m_cbSize);
-            HSteamNetConnection conn = incoming_msg->m_conn;
-            incoming_msg->Release();
-
-            //
-            if (this->process_message_cb) this->process_message_cb(conn, cmd);
+            for (int i = 0; i < num_msgs; ++i) {
+                ISteamNetworkingMessage *incoming_msg = incoming_msgs[i];
+                if (!incoming_msg) continue;
+                std::string cmd;
+                cmd.assign((const char *) incoming_msg->m_pData,
+                           incoming_msg->m_cbSize);
+                HSteamNetConnection conn = incoming_msg->m_conn;
+                incoming_msg->Release();
+                if (this->process_message_cb)
+                    this->process_message_cb(conn, cmd);
+            }
         };
         auto poll_connection_state_changes = [&]() {
+            // Throttle RunCallbacks to ~20Hz so the 120Hz server loop does not
+            // hammer GNS's global lock when no connection state changes occur.
+            static int cb_div = 0;
+            if ((++cb_div % 6) != 0) return;
             Server::callback_instance = this;
             interface->RunCallbacks();
         };

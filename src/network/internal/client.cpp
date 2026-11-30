@@ -101,20 +101,26 @@ void GnsClient::startup() {
     running = true;
 }
 bool GnsClient::poll_incoming_messages() {
-    ISteamNetworkingMessage *incoming_msg = nullptr;
-    int num_msgs =
-        interface->ReceiveMessagesOnConnection(connection, &incoming_msg, 1);
+    constexpr int kMaxBatch = 16;
+    ISteamNetworkingMessage *incoming_msgs[kMaxBatch];
+    int num_msgs = interface->ReceiveMessagesOnConnection(
+        connection, incoming_msgs, kMaxBatch);
     if (num_msgs == 0) return false;
     if (num_msgs == -1) {
         VALIDATE(false, "Failed checking for messages");
         return false;
     }
 
-    std::string cmd;
-    cmd.assign((const char *) incoming_msg->m_pData, incoming_msg->m_cbSize);
-    incoming_msg->Release();
-    this->process_message_cb(cmd);
-    return true;
+    for (int i = 0; i < num_msgs; ++i) {
+        ISteamNetworkingMessage *incoming_msg = incoming_msgs[i];
+        if (!incoming_msg) continue;
+        std::string cmd;
+        cmd.assign((const char *) incoming_msg->m_pData,
+                   incoming_msg->m_cbSize);
+        incoming_msg->Release();
+        this->process_message_cb(cmd);
+    }
+    return num_msgs == kMaxBatch;
 }
 
 bool GnsClient::run() {
@@ -125,12 +131,7 @@ bool GnsClient::run() {
         interface->RunCallbacks();
     };
 
-    // TODO mess around with this a bit more to see whats a reasonable
-    // number
-    int i = 0;
-    while (poll_incoming_messages()) {
-        if (i++ > 10) break;
-    }
+    poll_incoming_messages();
     poll_connection_state_changes();
 
     return true;
