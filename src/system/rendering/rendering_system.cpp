@@ -1385,6 +1385,169 @@ void render_normal(const Entity& entity, float dt) {
     if (!used) {
         render_simple_normal(entity, dt);
     }
+
+    // For intermediate (incomplete) drinks that already have ingredients
+    // poured into the cup, render visible liquid layers & solid garnishes
+    // inside/on the cup so players can see what's in it at a glance.
+    if (entity.has<IsDrink>() && entity.has<Transform>()) {
+        const IsDrink& isdrink = entity.get<IsDrink>();
+        if (!isdrink.underlying.has_value() && isdrink.has_anything()) {
+            const Transform& tr = entity.get<Transform>();
+            const vec3 base = tr.pos() + tr.viz_offset();
+            const float cup_scale =
+                entity.has<ModelRenderer>() && !entity.get<ModelRenderer>().missing()
+                    ? entity.get<ModelRenderer>().model_info().size_scale
+                    : 1.5f;
+            const float cup_r = 0.11f * cup_scale;
+            const float cup_h = 0.28f * cup_scale;
+            const float cup_y0 = base.y + 0.04f * cup_scale;
+
+            std::vector<raylib::Color> liquids;
+            std::vector<Ingredient> solids;
+            bitset_utils::for_each_enabled_bit(isdrink.ing(), [&](size_t bit) {
+                Ingredient ig = magic_enum::enum_value<Ingredient>(bit);
+                switch (ig) {
+                    case Ingredient::Soda:
+                        liquids.push_back({78, 36, 16, 255});
+                        break;
+                    case Ingredient::Beer:
+                        liquids.push_back({230, 162, 34, 255});
+                        break;
+                    case Ingredient::Champagne:
+                        liquids.push_back({246, 224, 134, 255});
+                        break;
+                    case Ingredient::Rum:
+                        liquids.push_back({148, 72, 26, 255});
+                        break;
+                    case Ingredient::Tequila:
+                        liquids.push_back({234, 214, 128, 255});
+                        break;
+                    case Ingredient::Vodka:
+                        liquids.push_back({206, 234, 248, 255});
+                        break;
+                    case Ingredient::Whiskey:
+                        liquids.push_back({188, 92, 22, 255});
+                        break;
+                    case Ingredient::Gin:
+                        liquids.push_back({184, 232, 226, 255});
+                        break;
+                    case Ingredient::TripleSec:
+                        liquids.push_back({242, 168, 56, 255});
+                        break;
+                    case Ingredient::Bitters:
+                        liquids.push_back({126, 24, 24, 255});
+                        break;
+                    case Ingredient::LemonJuice:
+                        liquids.push_back({248, 222, 58, 255});
+                        break;
+                    case Ingredient::LimeJuice:
+                        liquids.push_back({148, 220, 66, 255});
+                        break;
+                    case Ingredient::OrangeJuice:
+                        liquids.push_back({248, 146, 28, 255});
+                        break;
+                    case Ingredient::CranberryJuice:
+                        liquids.push_back({196, 30, 48, 255});
+                        break;
+                    case Ingredient::CoconutCream:
+                        liquids.push_back({248, 242, 224, 255});
+                        break;
+                    case Ingredient::PinaJuice:
+                        liquids.push_back({244, 206, 62, 255});
+                        break;
+                    case Ingredient::SimpleSyrup:
+                        liquids.push_back({236, 240, 244, 255});
+                        break;
+                    case Ingredient::IceCubes:
+                    case Ingredient::IceCrushed:
+                    case Ingredient::Salt:
+                    case Ingredient::MintLeaf:
+                    case Ingredient::Lemon:
+                    case Ingredient::Lime:
+                    case Ingredient::Orange:
+                    case Ingredient::Cranberries:
+                    case Ingredient::Coconut:
+                    case Ingredient::Pineapple:
+                        solids.push_back(ig);
+                        break;
+                    case Ingredient::Invalid:
+                        break;
+                }
+                return bitset_utils::ForEachFlow::NormalFlow;
+            });
+
+            // Stack visible liquid layers inside the cup
+            float top_y = cup_y0;
+            if (!liquids.empty()) {
+                const float fill_h =
+                    cup_h * std::min(0.95f, 0.35f + 0.2f * liquids.size());
+                const float layer_h = fill_h / static_cast<float>(liquids.size());
+                for (size_t i = 0; i < liquids.size(); ++i) {
+                    const float y = cup_y0 + layer_h * static_cast<float>(i);
+                    const float r0 = cup_r * (0.95f + 0.08f * (i / 3.f));
+                    const float r1 = cup_r * (0.98f + 0.08f * ((i + 1) / 3.f));
+                    raylib::DrawCylinder({base.x, y, base.z}, r1, r0, layer_h,
+                                         8, liquids[i]);
+                }
+                top_y = cup_y0 + fill_h;
+            }
+
+            // Render solid garnishes / ice perched on top or on the cup rim
+            for (size_t s = 0; s < solids.size(); ++s) {
+                const float ang = static_cast<float>(s) * 1.9f;
+                const float rx = std::cos(ang) * cup_r * 0.65f;
+                const float rz = std::sin(ang) * cup_r * 0.65f;
+                const vec3 p{base.x + rx, top_y + 0.03f * cup_scale,
+                             base.z + rz};
+                switch (solids[s]) {
+                    case Ingredient::IceCubes:
+                    case Ingredient::IceCrushed:
+                        raylib::DrawCube(p, 0.07f * cup_scale,
+                                         0.07f * cup_scale, 0.07f * cup_scale,
+                                         {225, 245, 255, 230});
+                        break;
+                    case Ingredient::Lemon:
+                        raylib::DrawSphere(p, 0.06f * cup_scale,
+                                           {248, 222, 58, 255});
+                        break;
+                    case Ingredient::Lime:
+                        raylib::DrawSphere(p, 0.06f * cup_scale,
+                                           {92, 192, 58, 255});
+                        break;
+                    case Ingredient::Orange:
+                        raylib::DrawSphere(p, 0.065f * cup_scale,
+                                           {246, 138, 28, 255});
+                        break;
+                    case Ingredient::Cranberries:
+                        raylib::DrawSphere(p, 0.045f * cup_scale,
+                                           {196, 26, 46, 255});
+                        break;
+                    case Ingredient::Coconut:
+                        raylib::DrawSphere(p, 0.06f * cup_scale,
+                                           {248, 242, 226, 255});
+                        break;
+                    case Ingredient::Pineapple:
+                        raylib::DrawCube(p, 0.08f * cup_scale,
+                                         0.08f * cup_scale, 0.04f * cup_scale,
+                                         {246, 206, 54, 255});
+                        break;
+                    case Ingredient::MintLeaf:
+                        raylib::DrawCube(p, 0.08f * cup_scale,
+                                         0.03f * cup_scale, 0.05f * cup_scale,
+                                         {56, 174, 72, 255});
+                        break;
+                    case Ingredient::Salt:
+                        raylib::DrawCylinderWires(
+                            {base.x, cup_y0 + cup_h, base.z}, cup_r * 1.05f,
+                            cup_r * 1.05f, 0.02f * cup_scale, 8,
+                            {250, 250, 246, 255});
+                        break;
+                    default:
+                        break;
+                }
+            }
+        }
+    }
 }
 
 void render_floating_name(const Entity& entity, float) {
