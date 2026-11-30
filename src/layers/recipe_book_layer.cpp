@@ -106,12 +106,16 @@ void RecipeBookLayer::onDrawUI(float dt) {
             afterhours_ui::svg_text(ctx, root, 604, index_rect, page_str, 20.f);
         });
 
-    // Draw drink icon from drinks_atlas over the left panel.
+    // Draw drink icon from drinks_atlas centered 1:1 inside the left panel.
     if (TextureAtlasLibrary::get().contains("drinks_atlas")) {
         const auto& atlas = TextureAtlasLibrary::get().get("drinks_atlas");
         if (atlas.contains(icon_name)) {
+            const float side = std::min(left.width, left.height);
+            const Rectangle icon_rect{left.x + (left.width - side) * 0.5f,
+                                      left.y + (left.height - side) * 0.5f,
+                                      side, side};
             raylib::DrawTexturePro(atlas.texture,
-                                   atlas.get_source_rect(icon_name), left,
+                                   atlas.get_source_rect(icon_name), icon_rect,
                                    {0, 0}, 0.f, raylib::WHITE);
         }
     }
