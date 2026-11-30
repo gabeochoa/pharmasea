@@ -29,6 +29,7 @@ MODULES = [
     "bar_items",
     "cupboard",
     "drinks",
+    "ingredients",
 ]
 
 

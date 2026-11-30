@@ -69,7 +69,7 @@
     {
       "bufferView": 0,
       "componentType": 5126,
-      "count": 300,
+      "count": 288,
       "type": "VEC3",
       "min": [
         -0.1525,
@@ -85,19 +85,19 @@
     {
       "bufferView": 1,
       "componentType": 5126,
-      "count": 300,
+      "count": 288,
       "type": "VEC2"
     },
     {
       "bufferView": 2,
       "componentType": 5126,
-      "count": 300,
+      "count": 288,
       "type": "VEC3"
     },
     {
       "bufferView": 3,
       "componentType": 5123,
-      "count": 516,
+      "count": 492,
       "type": "SCALAR"
     }
   ],
@@ -105,31 +105,31 @@
     {
       "buffer": 0,
       "byteOffset": 0,
-      "byteLength": 3600,
+      "byteLength": 3456,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteOffset": 3600,
-      "byteLength": 2400,
+      "byteOffset": 3456,
+      "byteLength": 2304,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteOffset": 6000,
-      "byteLength": 3600,
+      "byteOffset": 5760,
+      "byteLength": 3456,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteOffset": 9600,
-      "byteLength": 1032,
+      "byteOffset": 9216,
+      "byteLength": 984,
       "target": 34963
     }
   ],
   "buffers": [
     {
-      "byteLength": 10632,
+      "byteLength": 10200,
       "uri": "pina_colada.bin"
     }
   ]

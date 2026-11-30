@@ -93,10 +93,10 @@
             "rotation_angle": 0.0
         },
         {
-            "folder": "models/kennynl",
-            "filename": "sodaBottle.obj",
+            "folder": "models/generated",
+            "filename": "beer.gltf",
             "library_name": "beer",
-            "size_scale": 2.0,
+            "size_scale": 1.8,
             "position_offset": [
                 0,
                 0,
@@ -130,10 +130,10 @@
             "rotation_angle": 0.0
         },
         {
-            "folder": "models/converted/kennynl",
-            "filename": "barrel.obj",
+            "folder": "models/generated",
+            "filename": "alcohol_cabinet.gltf",
             "library_name": "medicine_cabinet",
-            "size_scale": 2.0,
+            "size_scale": 1.0,
             "position_offset": [
                 0,
                 -0.5,
@@ -254,10 +254,10 @@
             "rotation_angle": 0.0
         },
         {
-            "folder": "models/kaykit/mixedbag",
-            "filename": "cup.gltf",
+            "folder": "models/generated",
+            "filename": "screwdriver.gltf",
             "library_name": "screwdriver",
-            "size_scale": 1.5,
+            "size_scale": 1.8,
             "position_offset": [
                 0,
                 0,
@@ -266,10 +266,10 @@
             "rotation_angle": 0.0
         },
         {
-            "folder": "models/kaykit/mixedbag",
-            "filename": "cup.gltf",
+            "folder": "models/generated",
+            "filename": "long_island.gltf",
             "library_name": "long_island",
-            "size_scale": 1.5,
+            "size_scale": 1.8,
             "position_offset": [
                 0,
                 0,
@@ -314,10 +314,10 @@
             "rotation_angle": 0.0
         },
         {
-            "folder": "models/kaykit/vampire",
-            "filename": "Vampire_Goblet.gltf",
+            "folder": "models/generated",
+            "filename": "margarita.gltf",
             "library_name": "margarita",
-            "size_scale": 0.6,
+            "size_scale": 1.8,
             "position_offset": [
                 0,
                 0,
@@ -326,10 +326,10 @@
             "rotation_angle": 0.0
         },
         {
-            "folder": "models/kaykit/vampire",
-            "filename": "Vampire_Goblet.gltf",
+            "folder": "models/generated",
+            "filename": "mai_tai.gltf",
             "library_name": "mai_tai",
-            "size_scale": 0.6,
+            "size_scale": 1.8,
             "position_offset": [
                 0,
                 0,
@@ -338,10 +338,10 @@
             "rotation_angle": 0.0
         },
         {
-            "folder": "models/kaykit/vampire",
-            "filename": "Vampire_Goblet.gltf",
+            "folder": "models/generated",
+            "filename": "cosmo.gltf",
             "library_name": "cosmo",
-            "size_scale": 0.6,
+            "size_scale": 1.8,
             "position_offset": [
                 0,
                 0,
@@ -362,10 +362,10 @@
             "rotation_angle": 0.0
         },
         {
-            "folder": "models/converted/kaykit",
-            "filename": "bottle_A_brown.gltf.obj",
+            "folder": "models/generated",
+            "filename": "alcohol.gltf",
             "library_name": "alcohol",
-            "size_scale": 1.0,
+            "size_scale": 1.7,
             "position_offset": [
                 0,
                 0,
@@ -374,10 +374,10 @@
             "rotation_angle": 0.0
         },
         {
-            "folder": "models/converted/kaykit",
-            "filename": "bottle_C_brown.gltf.obj",
+            "folder": "models/generated",
+            "filename": "rum.gltf",
             "library_name": "rum",
-            "size_scale": 1.0,
+            "size_scale": 1.7,
             "position_offset": [
                 0,
                 0,
@@ -386,10 +386,10 @@
             "rotation_angle": 0.0
         },
         {
-            "folder": "models/converted/kaykit",
-            "filename": "bottle_A_labeled_green.gltf.obj",
+            "folder": "models/generated",
+            "filename": "vodka.gltf",
             "library_name": "vodka",
-            "size_scale": 1.0,
+            "size_scale": 1.7,
             "position_offset": [
                 0,
                 0,
@@ -398,10 +398,10 @@
             "rotation_angle": 0.0
         },
         {
-            "folder": "models/converted/kaykit",
-            "filename": "bottle_B_brown.gltf.obj",
+            "folder": "models/generated",
+            "filename": "tequila.gltf",
             "library_name": "tequila",
-            "size_scale": 1.0,
+            "size_scale": 1.7,
             "position_offset": [
                 0,
                 0,
@@ -410,10 +410,10 @@
             "rotation_angle": 0.0
         },
         {
-            "folder": "models/converted/kaykit",
-            "filename": "bottle_B_green.gltf.obj",
+            "folder": "models/generated",
+            "filename": "gin.gltf",
             "library_name": "gin",
-            "size_scale": 1.0,
+            "size_scale": 1.7,
             "position_offset": [
                 0,
                 0,
@@ -422,10 +422,10 @@
             "rotation_angle": 0.0
         },
         {
-            "folder": "models/converted/kaykit",
-            "filename": "bottle_A_brown.gltf.obj",
+            "folder": "models/generated",
+            "filename": "bitters.gltf",
             "library_name": "bitters",
-            "size_scale": 1.0,
+            "size_scale": 1.8,
             "position_offset": [
                 0,
                 0,
@@ -434,10 +434,10 @@
             "rotation_angle": 0.0
         },
         {
-            "folder": "models/converted/kaykit",
-            "filename": "bottle_C_green.gltf.obj",
+            "folder": "models/generated",
+            "filename": "triplesec.gltf",
             "library_name": "triplesec",
-            "size_scale": 1.0,
+            "size_scale": 1.7,
             "position_offset": [
                 0,
                 0,
@@ -446,10 +446,10 @@
             "rotation_angle": 0.0
         },
         {
-            "folder": "models/converted/kaykit",
-            "filename": "bottle_C_green.gltf.obj",
+            "folder": "models/generated",
+            "filename": "cointreau.gltf",
             "library_name": "cointreau",
-            "size_scale": 1.0,
+            "size_scale": 1.7,
             "position_offset": [
                 0,
                 0,
@@ -458,10 +458,10 @@
             "rotation_angle": 0.0
         },
         {
-            "folder": "models/converted/kaykit",
-            "filename": "bottle_C_green.gltf.obj",
+            "folder": "models/generated",
+            "filename": "whiskey.gltf",
             "library_name": "whiskey",
-            "size_scale": 1.0,
+            "size_scale": 1.7,
             "position_offset": [
                 0,
                 0,
@@ -518,10 +518,10 @@
             "rotation_angle": 0.0
         },
         {
-            "folder": "models/kennynl",
-            "filename": "sodaBottle.obj",
+            "folder": "models/generated",
+            "filename": "coke.gltf",
             "library_name": "coke",
-            "size_scale": 2.0,
+            "size_scale": 1.8,
             "position_offset": [
                 0,
                 0,
@@ -542,10 +542,10 @@
             "rotation_angle": 0.0
         },
         {
-            "folder": "models/zmoo",
-            "filename": "normal.obj",
+            "folder": "models/generated",
+            "filename": "rum_and_coke.gltf",
             "library_name": "rum_and_coke",
-            "size_scale": 2.0,
+            "size_scale": 1.8,
             "position_offset": [
                 0,
                 0,
@@ -554,10 +554,10 @@
             "rotation_angle": 0.0
         },
         {
-            "folder": "models/shapes",
-            "filename": "mojito.obj",
+            "folder": "models/generated",
+            "filename": "mojito.gltf",
             "library_name": "mojito",
-            "size_scale": 0.6,
+            "size_scale": 1.8,
             "position_offset": [
                 0,
                 0,
@@ -578,10 +578,10 @@
             "rotation_angle": 0.0
         },
         {
-            "folder": "models/kaykit/mixedbag",
-            "filename": "cup.gltf",
+            "folder": "models/generated",
+            "filename": "vodka_tonic.gltf",
             "library_name": "vodka_tonic",
-            "size_scale": 1.5,
+            "size_scale": 1.8,
             "position_offset": [
                 0,
                 0,
@@ -602,10 +602,10 @@
             "rotation_angle": 0.0
         },
         {
-            "folder": "models/kaykit/mixedbag",
-            "filename": "cup.gltf",
+            "folder": "models/generated",
+            "filename": "gin_and_tonic.gltf",
             "library_name": "gin_and_tonic",
-            "size_scale": 1.5,
+            "size_scale": 1.8,
             "position_offset": [
                 0,
                 0,
@@ -638,10 +638,10 @@
             "rotation_angle": 0.0
         },
         {
-            "folder": "models/kaykit/vampire",
-            "filename": "Vampire_Goblet.gltf",
+            "folder": "models/generated",
+            "filename": "daiquiri.gltf",
             "library_name": "daiquiri",
-            "size_scale": 0.6,
+            "size_scale": 1.8,
             "position_offset": [
                 0,
                 0,
@@ -686,10 +686,10 @@
             "rotation_angle": 0.0
         },
         {
-            "folder": "models/kennynl",
-            "filename": "limeHalf.obj",
+            "folder": "models/generated",
+            "filename": "lime_juice.gltf",
             "library_name": "lime_juice",
-            "size_scale": 2.0,
+            "size_scale": 1.8,
             "position_offset": [
                 0,
                 0,
@@ -710,10 +710,10 @@
             "rotation_angle": 0.0
         },
         {
-            "folder": "models/kennynl",
-            "filename": "lemonHalf.obj",
+            "folder": "models/generated",
+            "filename": "lemon_juice.gltf",
             "library_name": "lemon_juice",
-            "size_scale": 2.0,
+            "size_scale": 1.8,
             "position_offset": [
                 0,
                 0,
@@ -734,10 +734,10 @@
             "rotation_angle": 0.0
         },
         {
-            "folder": "models/kennynl",
-            "filename": "coconutHalf.obj",
+            "folder": "models/generated",
+            "filename": "coconut_cream.gltf",
             "library_name": "coconut_cream",
-            "size_scale": 2.0,
+            "size_scale": 1.8,
             "position_offset": [
                 0,
                 0,
@@ -758,10 +758,10 @@
             "rotation_angle": 0.0
         },
         {
-            "folder": "models/kennynl",
-            "filename": "orangeHalf.obj",
+            "folder": "models/generated",
+            "filename": "orange_juice.gltf",
             "library_name": "orange_juice",
-            "size_scale": 2.0,
+            "size_scale": 1.8,
             "position_offset": [
                 0,
                 0,
@@ -770,10 +770,10 @@
             "rotation_angle": 0.0
         },
         {
-            "folder": "models/kennynl",
-            "filename": "cherries.obj",
+            "folder": "models/generated",
+            "filename": "cranberries.gltf",
             "library_name": "cranberries",
-            "size_scale": 2.0,
+            "size_scale": 1.6,
             "position_offset": [
                 0,
                 0,
@@ -819,10 +819,10 @@
             "rotation_angle": 0.0
         },
         {
-            "folder": "models/kennynl",
-            "filename": "bottleMusterd.obj",
+            "folder": "models/generated",
+            "filename": "simple_syrup.gltf",
             "library_name": "simple_syrup",
-            "size_scale": 3.0,
+            "size_scale": 1.7,
             "position_offset": [
                 0,
                 0,
@@ -879,10 +879,10 @@
             "rotation_angle": 0.0
         },
         {
-            "folder": "models/kaykit/platformer/blue",
-            "filename": "pipe_straight_A_blue.gltf",
+            "folder": "models/generated",
+            "filename": "pnumatic_pipe.gltf",
             "library_name": "pnumatic_pipe",
-            "size_scale": 0.5,
+            "size_scale": 1.0,
             "position_offset": [
                 0,
                 -0.5,
@@ -915,10 +915,10 @@
             "rotation_angle": 0.0
         },
         {
-            "folder": "models/kaykit/robot",
-            "filename": "Robot_One.glb",
+            "folder": "models/generated",
+            "filename": "mop_buddy.gltf",
             "library_name": "mop_buddy",
-            "size_scale": 0.5,
+            "size_scale": 1.1,
             "position_offset": [
                 0,
                 -0.5,
@@ -963,10 +963,10 @@
             "rotation_angle": 0.0
         },
         {
-            "folder": "models/kaykit/mixedbag",
-            "filename": "toolcart.gltf",
+            "folder": "models/generated",
+            "filename": "hand_truck.gltf",
             "library_name": "hand_truck",
-            "size_scale": 0.7,
+            "size_scale": 1.0,
             "position_offset": [
                 0,
                 -0.5,
@@ -1043,10 +1043,10 @@
             "rotation_angle": 0.0
         },
         {
-            "folder": "models/kaykit/furniture",
-            "filename": "cabinet_medium.gltf",
+            "folder": "models/generated",
+            "filename": "alcohol_cabinet.gltf",
             "library_name": "alcohol_cabinet",
-            "size_scale": 0.5,
+            "size_scale": 1.0,
             "position_offset": [
                 0,
                 -0.5,
@@ -1067,10 +1067,10 @@
             "rotation_angle": 0.0
         },
         {
-            "folder": "models/kaykit/boardgame",
-            "filename": "hourglass.gltf",
+            "folder": "models/generated",
+            "filename": "fast_forward.gltf",
             "library_name": "fast_forward",
-            "size_scale": 0.95,
+            "size_scale": 1.0,
             "position_offset": [
                 0,
                 -0.5,

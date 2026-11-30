@@ -25,8 +25,27 @@ def build_model():
     return m
 
 
+def _make_mop_buddy() -> Model:
+    """Roomba-style smooth low-poly floor-mopping disc robot."""
+    m = Model("mop_buddy")
+    # Blue microfiber mop cloth pad tucked under the rear base
+    m.add(cyl((0, 0.0, -0.05), (0, 0.035, -0.05), 0.34, 0.34, 8), "cyan")
+    # Dark rubber wrap-around bumper ring
+    m.add(cyl((0, 0.035, 0), (0, 0.14, 0), 0.38, 0.38, 8), "charcoal")
+    # Matte cream/silver top shell disc
+    m.add(cyl((0, 0.14, 0), (0, 0.19, 0), 0.36, 0.32, 8), "white")
+    # Center glowing cyan status ring & power button
+    m.add(cyl((0, 0.19, 0), (0, 0.215, 0), 0.12, 0.11, 8), "screen_glow")
+    m.add(cyl((0, 0.215, 0), (0, 0.23, 0), 0.06, 0.06, 8), "charcoal")
+    # Front bumper sensor bar (+z)
+    m.add(cbox(0, 0.08, 0.36, 0.22, 0.05, 0.06), "black")
+    m.add(cbox(-0.06, 0.095, 0.39, 0.04, 0.03, 0.02), "neon_blue")
+    m.add(cbox(0.06, 0.095, 0.39, 0.04, 0.03, 0.02), "neon_blue")
+    return m
+
+
 def build():
-    return write_model(build_model())
+    return write_model(build_model()) + write_model(_make_mop_buddy())
 
 
 if __name__ == "__main__":

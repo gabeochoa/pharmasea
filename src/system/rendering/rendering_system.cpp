@@ -570,6 +570,9 @@ bool render_model_normal(const Entity& entity, float) {
             if (renderer.lod_level > 0) return false;
         }
     }
+    if (check_type(entity, EntityType::PnumaticPipe)) {
+        return draw_internal_model(entity, Color{185, 232, 255, 115});
+    }
     return draw_internal_model(entity, WHITE);
 }
 

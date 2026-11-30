@@ -61,5 +61,92 @@ def _make_cupboard(is_open: bool) -> Model:
     return m
 
 
+def _make_alcohol_cabinet() -> Model:
+    """Pub wooden alcohol cabinet matching single_alcohol (oak + brass bottle rail)."""
+    m = Model("alcohol_cabinet")
+    # Matching dark-oak plinth + full cabinet body (0.94 x 0.90 x 0.92)
+    m.add(cbox(0.0, 0.0, 0.0, 0.88, 0.08, 0.84), "wood_dark")
+    m.add(cbox(0.0, 0.08, 0.0, 0.86, 0.72, 0.82), "wood_dark")
+    # Double front cabinet doors with brass knobs
+    m.add(box(-0.37, 0.14, 0.39, -0.02, 0.74, 0.44), "wood")
+    m.add(box(0.02, 0.14, 0.39, 0.37, 0.74, 0.44), "wood")
+    m.add(cbox(-0.08, 0.44, 0.46, 0.05, 0.09, 0.05), "brass")
+    m.add(cbox(0.08, 0.44, 0.46, 0.05, 0.09, 0.05), "brass")
+    # Overhanging plank countertop
+    m.add(cbox(0.0, 0.80, 0.0, 0.94, 0.08, 0.92), "plank")
+    # Recessed brass bottle-tray wells (matching single_alcohol's coaster top)
+    m.add(cyl((-0.20, 0.88, 0.0), (-0.20, 0.90, 0.0), 0.17, 0.17, 8), "brass")
+    m.add(cyl((0.20, 0.88, 0.0), (0.20, 0.90, 0.0), 0.17, 0.17, 8), "brass")
+    # Signature 3-sided brass gallery rail around top (matching single_alcohol)
+    for px, pz in [(-0.42, -0.40), (0.42, -0.40), (-0.42, 0.38), (0.42, 0.38)]:
+        m.add(cbox(px, 0.88, pz, 0.04, 0.16, 0.04), "brass")
+    m.add(box(-0.44, 1.01, -0.42, 0.44, 1.05, -0.38), "brass")  # back rail
+    m.add(box(-0.44, 1.01, -0.40, -0.40, 1.05, 0.40), "brass")  # left rail
+    m.add(box(0.40, 1.01, -0.40, 0.44, 1.05, 0.40), "brass")    # right rail
+    return m
+
+
+def _make_pnumatic_pipe() -> Model:
+    """Clear glass pneumatic tube with brass top & bottom flange collars."""
+    m = Model("pnumatic_pipe")
+    # Bottom & top brass flange rings
+    m.add(cyl((0, 0.0, 0), (0, 0.12, 0), 0.42, 0.40, 8), "brass")
+    m.add(cyl((0, 0.88, 0), (0, 1.00, 0), 0.40, 0.42, 8), "brass")
+    # Smooth clear glass tube cylinder (rendered translucent in-game)
+    m.add(cyl((0, 0.12, 0), (0, 0.88, 0), 0.34, 0.34, 8, caps=False), "glass")
+    return m
+
+
+def _make_fast_forward() -> Model:
+    """Wide, chunky low-poly pub hourglass filling the 1x1 tile width."""
+    m = Model("fast_forward")
+    # Wide dark-oak base & top plates
+    m.add(cyl((0, 0.0, 0), (0, 0.09, 0), 0.44, 0.42, 8), "wood_dark")
+    m.add(cyl((0, 0.91, 0), (0, 1.00, 0), 0.42, 0.44, 8), "wood_dark")
+    # 4 brass corner frame rods
+    for px, pz in [(-0.34, -0.34), (0.34, -0.34), (-0.34, 0.34), (0.34, 0.34)]:
+        m.add(cyl((px, 0.09, pz), (px, 0.91, pz), 0.032, 0.032, 6), "brass")
+    # Wide upper & lower glass cones meeting at a narrow center waist
+    m.add(cyl((0, 0.09, 0), (0, 0.50, 0), 0.36, 0.06, 8), "glass")
+    m.add(cyl((0, 0.50, 0), (0, 0.91, 0), 0.06, 0.36, 8), "glass")
+    # Golden sand mound in bottom cone + sand remaining in top cone
+    m.add(cyl((0, 0.10, 0), (0, 0.34, 0), 0.31, 0.07, 8), "gold")
+    m.add(cyl((0, 0.54, 0), (0, 0.72, 0), 0.07, 0.22, 8), "gold")
+    # Brass center waist collar
+    m.add(cyl((0, 0.47, 0), (0, 0.53, 0), 0.095, 0.095, 8), "brass")
+    return m
+
+
+def _make_hand_truck() -> Model:
+    """Classic vertical red steel package hand-truck / dolly with toe-plate & wheels."""
+    m = Model("hand_truck")
+    # Flat steel bottom toe-plate extending forward (+z)
+    m.add(box(-0.34, 0.04, -0.04, 0.34, 0.08, 0.44), "steel")
+    # Two vertical red tubular side rails at rear (-z)
+    for x in (-0.28, 0.28):
+        m.add(cyl((x, 0.06, -0.08), (x, 1.02, -0.18), 0.036, 0.036, 6), "red")
+        # Curved top push handles extending slightly back (-z)
+        m.add(cyl((x, 1.02, -0.18), (x, 1.06, -0.34), 0.036, 0.036, 6), "black")
+    # Top crossbar + 3 horizontal support slats
+    for y, z in [(0.26, -0.10), (0.50, -0.125), (0.74, -0.15), (0.98, -0.175)]:
+        m.add(cyl((-0.28, y, z), (0.28, y, z), 0.026, 0.026, 6), "red")
+    # Rear axle + two chunky black rubber wheels with steel hubs
+    m.add(cyl((-0.38, 0.14, -0.22), (0.38, 0.14, -0.22), 0.028, 0.028, 6),
+          "metal_dark")
+    for wx in (-0.36, 0.36):
+        m.add(cyl((wx - 0.045, 0.14, -0.22), (wx + 0.045, 0.14, -0.22),
+                  0.14, 0.14, 8), "rubber")
+        m.add(cyl((wx - 0.052, 0.14, -0.22), (wx + 0.052, 0.14, -0.22),
+                  0.06, 0.06, 8), "steel")
+    return m
+
+
 def build():
-    return write_model(_make_cupboard(False)) + write_model(_make_cupboard(True))
+    return (
+        write_model(_make_cupboard(False)) +
+        write_model(_make_cupboard(True)) +
+        write_model(_make_alcohol_cabinet()) +
+        write_model(_make_pnumatic_pipe()) +
+        write_model(_make_fast_forward()) +
+        write_model(_make_hand_truck())
+    )
