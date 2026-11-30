@@ -6,6 +6,7 @@
 #include "../../../components/has_rope_to_item.h"
 #include "../../../components/is_item.h"
 #include "../../../components/is_solid.h"
+#include "../../../components/model_renderer.h"
 #include "../../../engine/pathfinder.h"
 #include "../../../engine/statemanager.h"
 #include "../../../entities/entity_helper.h"
@@ -86,11 +87,27 @@ struct ProcessHasRopeSystem
             prev = p;
         }
 
-        for (auto p : extended_path) {
+        for (size_t idx = 0; idx < extended_path.size(); ++idx) {
+            const vec2 p = extended_path[idx];
             Entity& item =
                 EntityHelper::createItem(EntityType::SodaSpout, vec::to3(p));
             item.get<IsItem>().set_held_by(EntityType::Player, player->id);
             item.addComponent<IsSolid>();
+            if (item.has<ModelRenderer>()) {
+                item.get<ModelRenderer>().update_model_name("soda_hose");
+            }
+            // Orient each hose segment along the path tangent.
+            vec2 dir{0.f, 1.f};
+            if (idx + 1 < extended_path.size()) {
+                dir = extended_path[idx + 1] - p;
+            } else if (idx > 0) {
+                dir = p - extended_path[idx - 1];
+            }
+            if (dir.x * dir.x + dir.y * dir.y > 1e-5f) {
+                const float yaw_deg =
+                    std::atan2(dir.x, dir.y) * (180.f / 3.14159265f);
+                item.get<Transform>().update_face_direction(yaw_deg);
+            }
             hrti.add(item);
         }
         hrti.mark_generated(pos);

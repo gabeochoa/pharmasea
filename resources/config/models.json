@@ -302,6 +302,18 @@
             "rotation_angle": 0.0
         },
         {
+            "folder": "models/generated",
+            "filename": "soda_hose.gltf",
+            "library_name": "soda_hose",
+            "size_scale": 1.0,
+            "position_offset": [
+                0,
+                -0.42,
+                0
+            ],
+            "rotation_angle": 0.0
+        },
+        {
             "folder": "models/kaykit/vampire",
             "filename": "Vampire_Goblet.gltf",
             "library_name": "margarita",
