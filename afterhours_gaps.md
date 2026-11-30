@@ -1276,6 +1276,17 @@ Found while auditing and onboarding `warn_once`, `crash_handler`,
   singletons (`ProvidesCurrentResolution`, crashing `RunAutoLayout`).
   Side-effecting button actions must be deferred until after `run_screen()`
   exits the `ScopedCollection` scope.
+- **G-M11 (`plugins/ui` `imm::dropdown` closes itself on frame 2 under `FollowsMostRecentInput` / `EndUIContextManager`):**
+  In `vendor/afterhours/src/plugins/ui/imm_containers.h:168-224`, clicking an
+  `imm::dropdown` trigger opens `options_tray` and calls
+  `ctx.set_focus(options_tray.ent().id)`. At the end of that frame,
+  `EndUIContextManager` (`systems.h:705-714`) sees `options_tray` is not yet in
+  `context.focused_ids` (or `FollowsMostRecentInput` re-focuses the hovered
+  trigger) and resets `ctx.focus_id`. On frame 2, `imm::dropdown` checks
+  `if (dropdownState.was_open_last_frame && !ctx.has_focus(options_tray.ent().id)) dropdownState.on = false;`
+  and immediately closes the tray before any option can be clicked. Workaround:
+  replaced `afterhours_ui::dropdown` with an explicit overlay-layer (`render_layer = 60`)
+  `imm::button` list + outside-click / `Escape` dismissal and `"Auto"` stub when empty.
 
 
 

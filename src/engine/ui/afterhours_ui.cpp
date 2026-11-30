@@ -58,6 +58,10 @@ raylib::Color g_theme_accent{240, 210, 110, 255};
 raylib::Color g_theme_error{220, 60, 60, 255};
 
 bool g_prev_synth_left_down = false;
+int g_open_dropdown_id = -1;
+bool g_open_dropdown_seen_this_frame = false;
+bool g_dropdown_just_opened_this_frame = false;
+raylib::Rectangle g_open_dropdown_bounds{0, 0, 0, 0};
 
 struct ActiveScreenBridge : afterhours::System<> {
     void once(float) override {
@@ -81,7 +85,24 @@ struct ActiveScreenBridge : afterhours::System<> {
         } else {
             g_prev_synth_left_down = false;
         }
+        g_open_dropdown_seen_this_frame = false;
+        g_dropdown_just_opened_this_frame = false;
         g_active_builder(root, ctx);
+        if (g_open_dropdown_id != -1) {
+            if (!g_open_dropdown_seen_this_frame) {
+                g_open_dropdown_id = -1;
+            } else if (!g_dropdown_just_opened_this_frame) {
+                const bool esc = raylib::IsKeyPressed(raylib::KEY_ESCAPE);
+                const bool outside_click =
+                    ctx.mouse.just_pressed &&
+                    !raylib::CheckCollisionPointRec(
+                        {ctx.mouse.pos.x, ctx.mouse.pos.y},
+                        g_open_dropdown_bounds);
+                if (esc || outside_click) {
+                    g_open_dropdown_id = -1;
+                }
+            }
+        }
     }
 };
 
@@ -343,21 +364,119 @@ bool checkbox(Context& ctx, afterhours::Entity& parent, int id,
 bool dropdown(Context& ctx, afterhours::Entity& parent, int id,
               const raylib::Rectangle& rect,
               const std::vector<std::string>& options, size_t& selected) {
-    const float font_px = std::clamp(rect.height * 0.56f, 16.f, 36.f);
-    auto cfg = imm::ComponentConfig{}
-                   .with_absolute_position(rect.x, rect.y)
-                   .with_size(aui::ComponentSize{aui::pixels(rect.width),
-                                                 aui::pixels(rect.height)})
-                   .with_font(aui::UIComponent::DEFAULT_FONT, font_px)
-                   .with_color_usage(aui::Theme::Usage::Primary)
-                   .with_custom_hover_bg(to_ah_color(g_theme_secondary))
-                   .with_border(brass_border_color(170), 2.0f)
-                   .with_soft_shadow(0.f, 3.f, 6.f, leather_shadow_color(145))
-                   .with_roundness(0.16f)
-                   .with_custom_text_color(to_ah_color(g_theme_font))
-                   .with_text_shadow(text_shadow_color(), 1.2f, 1.2f);
-    auto res = imm::dropdown(ctx, imm::mk(parent, id), options, selected, cfg);
-    return static_cast<bool>(res);
+    const float font_px = std::clamp(rect.height * 0.54f, 15.f, 32.f);
+    if (options.empty()) {
+        // G-M08: render a muted disabled stub instead of a blank gap when
+        // options are empty (e.g. headless resolution list).
+        auto stub_cfg =
+            imm::ComponentConfig{}
+                .with_label("Auto")
+                .with_absolute_position(rect.x, rect.y)
+                .with_size(aui::ComponentSize{aui::pixels(rect.width),
+                                              aui::pixels(rect.height)})
+                .with_font(aui::UIComponent::DEFAULT_FONT, font_px)
+                .with_alignment(aui::TextAlignment::Center)
+                .with_custom_background(recessed_well_color())
+                .with_border(brass_border_color(85), 1.5f)
+                .with_roundness(0.16f)
+                .with_custom_text_color(
+                    afterhours::Color{g_theme_font.r, g_theme_font.g,
+                                      g_theme_font.b, 120});
+        imm::div(ctx, imm::mk(parent, id), stub_cfg);
+        return false;
+    }
+
+    if (selected >= options.size()) selected = 0;
+    const bool is_open = (g_open_dropdown_id == id);
+    const std::string trigger_label =
+        fmt::format("{} {}", options[selected], is_open ? "^" : "v");
+
+    auto trigger_cfg =
+        imm::ComponentConfig{}
+            .with_label(trigger_label)
+            .with_absolute_position(rect.x, rect.y)
+            .with_size(aui::ComponentSize{aui::pixels(rect.width),
+                                          aui::pixels(rect.height)})
+            .with_font(aui::UIComponent::DEFAULT_FONT, font_px)
+            .with_alignment(aui::TextAlignment::Center)
+            .with_color_usage(aui::Theme::Usage::Primary)
+            .with_custom_hover_bg(to_ah_color(g_theme_secondary))
+            .with_border(brass_border_color(is_open ? 235 : 170), 2.0f)
+            .with_soft_shadow(0.f, 3.f, 6.f, leather_shadow_color(145))
+            .with_roundness(0.16f)
+            .with_custom_text_color(to_ah_color(g_theme_font))
+            .with_text_shadow(text_shadow_color(), 1.2f, 1.2f);
+
+    if (imm::button(ctx, imm::mk(parent, id), trigger_cfg)) {
+        if (is_open) {
+            g_open_dropdown_id = -1;
+        } else {
+            g_open_dropdown_id = id;
+            g_dropdown_just_opened_this_frame = true;
+        }
+    }
+
+    if (g_open_dropdown_id != id) {
+        return false;
+    }
+
+    g_open_dropdown_seen_this_frame = true;
+    const float row_h = std::clamp(rect.height, 28.f, 40.f);
+    const float list_h = row_h * static_cast<float>(options.size());
+    const bool open_above =
+        (rect.y + rect.height + list_h + 12.f > static_cast<float>(WIN_H())) &&
+        (rect.y - list_h >= 8.f);
+    const float list_y =
+        open_above ? (rect.y - list_h - 4.f) : (rect.y + rect.height + 4.f);
+
+    // Combined hit bounds for outside-click dismissal
+    const float top_y = std::min(rect.y, list_y);
+    const float bot_y = std::max(rect.y + rect.height, list_y + list_h);
+    g_open_dropdown_bounds =
+        raylib::Rectangle{rect.x, top_y, rect.width, bot_y - top_y};
+
+    // Backing leather card behind the dropdown options at overlay layer
+    auto tray_bg =
+        imm::ComponentConfig{}
+            .with_absolute_position(rect.x - 2.f, list_y - 2.f)
+            .with_size(aui::ComponentSize{aui::pixels(rect.width + 4.f),
+                                          aui::pixels(list_h + 4.f)})
+            .with_custom_background(recessed_well_color())
+            .with_border(brass_border_color(220), 2.0f)
+            .with_soft_shadow(0.f, 6.f, 14.f, leather_shadow_color(200))
+            .with_roundness(0.12f)
+            .with_render_layer(59);
+    imm::div(ctx, imm::mk(parent, id * 100 + 99), tray_bg);
+
+    bool changed = false;
+    for (size_t i = 0; i < options.size(); ++i) {
+        const float iy = list_y + static_cast<float>(i) * row_h;
+        const bool is_sel = (i == selected);
+        auto opt_cfg =
+            imm::ComponentConfig{}
+                .with_label(options[i])
+                .with_absolute_position(rect.x, iy)
+                .with_size(aui::ComponentSize{aui::pixels(rect.width),
+                                              aui::pixels(row_h)})
+                .with_font(aui::UIComponent::DEFAULT_FONT, font_px)
+                .with_alignment(aui::TextAlignment::Center)
+                .with_custom_background(
+                    is_sel ? to_ah_color(g_theme_secondary)
+                           : recessed_well_color())
+                .with_custom_hover_bg(to_ah_color(g_theme_primary))
+                .with_roundness(0.08f)
+                .with_custom_text_color(is_sel ? to_ah_color(g_theme_accent)
+                                               : to_ah_color(g_theme_font))
+                .with_text_shadow(text_shadow_color(), 1.0f, 1.0f)
+                .with_render_layer(60);
+        if (imm::button(ctx, imm::mk(parent, id * 100 + static_cast<int>(i)),
+                        opt_cfg)) {
+            selected = i;
+            g_open_dropdown_id = -1;
+            changed = true;
+        }
+    }
+    return changed;
 }
 
 bool slider(Context& ctx, afterhours::Entity& parent, int id,
