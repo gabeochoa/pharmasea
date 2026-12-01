@@ -1,0 +1,13 @@
+# Baseline E2E (10_crash_and_recovery): 02_settings_roundtrip_no_crash
+
+stop_bypass
+wait_until 30 expect_menu_state Root
+set_setting master_volume 0.35
+save_settings
+set_setting master_volume 0.85
+reload_settings
+wait_until 5 expect_setting master_volume 0.35
+set_setting master_volume 0.5
+save_settings
+wait_frames 5
+screenshot 02_settings_roundtrip_no_crash

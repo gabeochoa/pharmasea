@@ -1,0 +1,46 @@
+# UI audit: verify mouse clicks navigate every menu screen
+# (Root, Settings, Controls, About, Network) and capture screenshots
+# of each screen (gitignored).
+
+stop_bypass
+wait_until 30 expect_menu_state Root
+wait_frames 5
+screenshot ui_01_root
+
+# Click Settings button on Root menu
+click 420 540
+wait_until 10 expect_menu_state Settings
+wait_frames 5
+screenshot ui_02_settings
+
+# Click Controls button in Settings
+click 830 620
+wait_frames 5
+screenshot ui_03_controls
+
+# Click Exit without Saving (returns to Root)
+click 420 620
+wait_until 10 expect_menu_state Root
+wait_frames 5
+
+# Click About button on Root menu
+click 260 615
+wait_until 10 expect_menu_state About
+wait_frames 5
+screenshot ui_04_about
+
+# Click Back button on About screen
+click 473 584
+wait_until 10 expect_menu_state Root
+wait_frames 5
+
+# Click Play button on Root menu
+click 260 540
+wait_until 10 expect_menu_state Network
+wait_frames 5
+screenshot ui_05_network
+
+# Click Back button on Network screen
+click 470 585
+wait_until 10 expect_menu_state Root
+wait_frames 5

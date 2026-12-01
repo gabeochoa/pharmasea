@@ -1,7 +1,10 @@
 #pragma once
 
 #include "../engine/constexpr_containers.h"
-#include "../entity_helper.h"
+#include "../engine/input_helper.h"
+#include "../engine/input_utilities.h"
+#include "../engine/runtime_globals.h"
+#include "../engine/ui/afterhours_ui.h"
 #include "base_game_renderer.h"
 
 constexpr size_t CHOOSABLE_STATES = (magic_enum::enum_count<game::State>()  //
@@ -9,10 +12,7 @@ constexpr size_t CHOOSABLE_STATES = (magic_enum::enum_count<game::State>()  //
 );
 
 constexpr CEMap<int, game::State, CHOOSABLE_STATES> choosable_game_states = {{{
-    {2, game::State::InRound},
-    {3, game::State::Planning},
-    {5, game::State::Progression},
-    {6, game::State::Store},
+    {2, game::State::InGame},
     {7, game::State::ModelTest},
     {1, game::State::Lobby},
 }}};
@@ -24,80 +24,13 @@ struct DebugSettingsLayer : public BaseGameRendererLayer {
     bool skip_ingredient_match = false;
 
     DebugSettingsLayer() : BaseGameRendererLayer("DebugSettings") {
-        GLOBALS.set("debug_ui_enabled", &debug_ui_enabled);
-        GLOBALS.set("no_clip_enabled", &no_clip_enabled);
-        GLOBALS.set("skip_ingredient_match", &skip_ingredient_match);
+        sync_globals();
     }
 
-    bool onGamepadButtonPressed(GamepadButtonPressedEvent& event) override {
-        if (KeyMap::get_button(menu::State::Game, InputName::ToggleDebug) ==
-            event.button) {
-            debug_ui_enabled = !debug_ui_enabled;
-            return true;
-        }
-        if (KeyMap::get_button(menu::State::Game,
-                               InputName::ToggleNetworkView) == event.button) {
-            no_clip_enabled = !no_clip_enabled;
-            return true;
-        }
-
-        if (KeyMap::get_button(menu::State::Game,
-                               InputName::SkipIngredientMatch) ==
-            event.button) {
-            skip_ingredient_match = !skip_ingredient_match;
-            return true;
-        }
-
-        if (!baseShouldRender()) return false;
-
-        if (KeyMap::get_button(menu::State::Game, InputName::Pause) ==
-            event.button) {
-            GameState::get().go_back();
-            return true;
-        }
-
-        return ui_context->process_gamepad_button_event(event);
-    }
-
-    bool onKeyPressed(KeyPressedEvent& event) override {
-        if (should_show_overlay &&
-            KeyMap::get_key_code(menu::State::Game, InputName::Pause) ==
-                event.keycode) {
-            should_show_overlay = false;
-            return true;
-        }
-
-        if (KeyMap::get_key_code(menu::State::Game,
-                                 InputName::ToggleDebugSettings) ==
-            event.keycode) {
-            should_show_overlay = !should_show_overlay;
-            return true;
-        }
-
-        // TODO can we catch if you are using get_button in onKeyPressed and
-        // warn?
-
-        if (KeyMap::get_key_code(menu::State::Game,
-                                 InputName::SkipIngredientMatch) ==
-            event.keycode) {
-            skip_ingredient_match = !skip_ingredient_match;
-            return true;
-        }
-
-        if (KeyMap::get_key_code(menu::State::Game, InputName::ToggleDebug) ==
-            event.keycode) {
-            debug_ui_enabled = !debug_ui_enabled;
-            return true;
-        }
-        if (KeyMap::get_key_code(menu::State::Game,
-                                 InputName::ToggleNetworkView) ==
-            event.keycode) {
-            no_clip_enabled = !no_clip_enabled;
-            return true;
-        }
-        if (!baseShouldRender()) return false;
-
-        return ui_context->process_keyevent(event);
+    void sync_globals() {
+        globals::set_debug_ui_enabled(debug_ui_enabled);
+        globals::set_no_clip_enabled(no_clip_enabled);
+        globals::set_skip_ingredient_match(skip_ingredient_match);
     }
 
     virtual ~DebugSettingsLayer() {}
@@ -105,53 +38,87 @@ struct DebugSettingsLayer : public BaseGameRendererLayer {
     virtual bool shouldSkipRender() override { return !shouldRender(); }
     bool shouldRender() { return should_show_overlay; }
 
-    virtual void onUpdate(float) override {}
+    void handleInput() {
+        // Polling-based debug toggles (replaces
+        // onKeyPressed/onGamepadButtonPressed handlers)
 
-    void draw_game_state_controls(Rectangle container) {
-        using namespace ui;
-
-        std::vector<std::string> val;
-        {
-            for (const auto& kv : choosable_game_states) {
-                val.push_back(
-                    std::string(magic_enum::enum_name<game::State>(kv.second)));
-            }
+        // Toggle debug UI
+        if (input_helper::was_pressed(InputName::ToggleDebug)) {
+            debug_ui_enabled = !debug_ui_enabled;
+            sync_globals();
         }
 
-        const auto get_selected_game_state_index = []() -> int {
-            int state_value = static_cast<int>(
-                magic_enum::enum_integer<game::State>(GameState::get().read()));
+        // Toggle no-clip
+        if (input_helper::was_pressed(InputName::ToggleNetworkView)) {
+            no_clip_enabled = !no_clip_enabled;
+            sync_globals();
+        }
 
-            int i = 0;
-            for (const auto& kv : choosable_game_states) {
-                if (kv.first == state_value) return i;
-                i++;
-            }
-            return 0;
-        };
+        // Toggle skip ingredient match
+        if (input_helper::was_pressed(InputName::SkipIngredientMatch)) {
+            skip_ingredient_match = !skip_ingredient_match;
+            sync_globals();
+        }
 
-        const auto update_game_state_option = [](int index) -> void {
-            GameState::get().set(choosable_game_states.data[index].second);
-        };
+        // Toggle debug settings overlay
+        if (input_helper::was_pressed(InputName::ToggleDebugSettings)) {
+            should_show_overlay = !should_show_overlay;
+        }
 
-        auto [game_state_label, game_state_dropdown, _a] =
-            rect::vsplit<3>(container, 10);
-
-        text(Widget{game_state_label}, NO_TRANSLATE("Game State"));
-        if (auto result = dropdown(Widget{game_state_dropdown},
-                                   DropdownData{
-                                       val,
-                                       get_selected_game_state_index(),
-                                   });
-            result) {
-            // skip going to lobby as it doesnt work anyway
-            if (result.as<int>() != 3) {
-                update_game_state_option(result.as<int>());
+        // Close overlay with Pause key when showing - consume to prevent
+        // GameLayer from also pausing
+        if (should_show_overlay && baseShouldRender()) {
+            if (input_helper::was_pressed(InputName::Pause)) {
+                input_helper::consume_pressed(InputName::Pause);
+                should_show_overlay = false;
             }
         }
     }
 
-    virtual void onDrawUI(float) override {
+    virtual void onUpdate(float) override { handleInput(); }
+
+    void draw_game_state_controls(afterhours::Entity& root,
+                                  afterhours_ui::Context& ctx,
+                                  Rectangle container) {
+        std::vector<std::string> val;
+        for (const auto& kv : choosable_game_states) {
+            val.push_back(
+                std::string(magic_enum::enum_name<game::State>(kv.second)));
+        }
+
+        size_t selected = 0;
+        {
+            int state_value = static_cast<int>(
+                magic_enum::enum_integer<game::State>(GameState::get().read()));
+            size_t i = 0;
+            for (const auto& kv : choosable_game_states) {
+                if (kv.first == state_value) {
+                    selected = i;
+                    break;
+                }
+                i++;
+            }
+        }
+
+        auto [game_state_label, game_state_dropdown, _a] =
+            rect::vsplit<3>(container, 10);
+
+        afterhours_ui::svg_text(ctx, root, 210, game_state_label, "Game State",
+                                20.f);
+        if (afterhours_ui::dropdown(ctx, root, 211, game_state_dropdown, val,
+                                    selected)) {
+            if (selected < choosable_game_states.data.size() && selected != 3) {
+                GameState::get().set(choosable_game_states.data[selected].second);
+            }
+        }
+    }
+
+    virtual void onDraw(float dt) override {
+        if (!baseShouldRender()) return;
+        onDrawUI(dt);
+    }
+
+    virtual void onDrawUI(float dt) override {
         if (!no_clip_enabled) {
             DrawTextEx(Preload::get().font, "Press = to enable no-clip",
                        vec2{200, 90}, 20, 0, BLUE);
@@ -166,7 +133,6 @@ struct DebugSettingsLayer : public BaseGameRendererLayer {
             return;
         }
 
-        using namespace ui;
         auto window = Rectangle{0, 0, WIN_WF(), WIN_HF()};
         window = rect::bpad(window, 50);
 
@@ -176,47 +142,40 @@ struct DebugSettingsLayer : public BaseGameRendererLayer {
         const auto [_a, debug_mode, no_clip, skip_ingredient_check, game_state,
                     enabled_drinks, _b] = rect::hsplit<7>(content, 10);
 
-        {
-            auto [label, control] = rect::vsplit(debug_mode, 30);
-            control = rect::rpad(control, 10);
-
-            text(Widget{label}, NO_TRANSLATE("Debug Mode"));
-
-            if (auto result =
-                    checkbox(Widget{control},
-                             CheckboxData{.selected = debug_ui_enabled});
-                result) {
-                debug_ui_enabled = result.as<bool>();
-            }
-        }
-
-        {
-            auto [label, control] = rect::vsplit(no_clip, 30);
-            control = rect::rpad(control, 10);
-
-            text(Widget{label}, NO_TRANSLATE("No Clip"));
-
-            if (auto result = checkbox(
-                    Widget{control}, CheckboxData{.selected = no_clip_enabled});
-                result) {
-                no_clip_enabled = result.as<bool>();
-            }
-        }
-
-        {
-            auto [label, control] = rect::vsplit(skip_ingredient_check, 30);
-            control = rect::rpad(control, 10);
-
-            text(Widget{label}, NO_TRANSLATE("Skip Ingredient Check"));
-
-            if (auto result =
-                    checkbox(Widget{control},
-                             CheckboxData{.selected = skip_ingredient_match});
-                result) {
-                skip_ingredient_match = result.as<bool>();
-            }
-        }
-
-        draw_game_state_controls(game_state);
+        afterhours_ui::run_screen(
+            dt, [&](afterhours::Entity& root, afterhours_ui::Context& ctx) {
+                {
+                    auto [label, control] = rect::vsplit(debug_mode, 30);
+                    control = rect::rpad(control, 10);
+                    afterhours_ui::svg_text(ctx, root, 201, label, "Debug Mode",
+                                            20.f);
+                    if (afterhours_ui::checkbox(ctx, root, 202, control,
+                                                debug_ui_enabled)) {
+                        sync_globals();
+                    }
+                }
+                {
+                    auto [label, control] = rect::vsplit(no_clip, 30);
+                    control = rect::rpad(control, 10);
+                    afterhours_ui::svg_text(ctx, root, 203, label, "No Clip",
+                                            20.f);
+                    if (afterhours_ui::checkbox(ctx, root, 204, control,
+                                                no_clip_enabled)) {
+                        sync_globals();
+                    }
+                }
+                {
+                    auto [label, control] =
+                        rect::vsplit(skip_ingredient_check, 30);
+                    control = rect::rpad(control, 10);
+                    afterhours_ui::svg_text(ctx, root, 205, label,
+                                            "Skip Ingredient Check", 20.f);
+                    if (afterhours_ui::checkbox(ctx, root, 206, control,
+                                                skip_ingredient_match)) {
+                        sync_globals();
+                    }
+                }
+                draw_game_state_controls(root, ctx, game_state);
+            });
     }
 };

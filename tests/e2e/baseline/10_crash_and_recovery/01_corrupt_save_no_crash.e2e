@@ -1,0 +1,6 @@
+# Baseline E2E (10_crash_and_recovery): 01_corrupt_save_no_crash
+
+wait_until 60 expect_menu_state Game
+wait_until 60 expect_game_state Lobby
+wait_frames 5
+screenshot 01_corrupt_save_no_crash

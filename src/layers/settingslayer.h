@@ -2,6 +2,7 @@
 
 #include "../engine/layer.h"
 #include "../engine/trie.h"
+#include "../engine/ui/afterhours_ui.h"
 
 using namespace ui;
 
@@ -17,10 +18,16 @@ struct SettingsLayer : public Layer {
         KeyBindings = 1,
     } activeWindow = ActiveWindow::Root;
 
+    enum class CaptureState : int { Idle = 0, Capturing = 1 };
+
     struct KeyBindingPopup {
-        bool show = false;
+        CaptureState capture_state = CaptureState::Idle;
         menu::State state = menu::State::UI;
         InputName input = InputName::Pause;
+
+        [[nodiscard]] bool is_capturing() const {
+            return capture_state == CaptureState::Capturing;
+        }
     } key_binding_popup;
 
     InputType selected_input_type = InputType::Keyboard;
@@ -55,18 +62,19 @@ struct SettingsLayer : public Layer {
         Preload::get().write_keymap();
     }
 
-    virtual bool onKeyPressed(KeyPressedEvent& event) override;
-    virtual bool onGamepadButtonPressed(
-        GamepadButtonPressedEvent& event) override;
+    void handleInput();
     virtual void onUpdate(float dt) override;
 
     void save_and_exit();
     void exit_without_save();
 
-    void draw_footer(Rectangle footer);
-    void draw_base_screen(float);
+    void draw_footer(afterhours::Entity& root, afterhours_ui::Context& ctx,
+                     Rectangle footer);
+    void draw_base_screen(afterhours::Entity& root, afterhours_ui::Context& ctx,
+                          float);
 
     virtual void onDraw(float dt) override;
 
-    void draw_keybinding_screen(float);
+    void draw_column(Rectangle column, int index, Rectangle screen);
+    void draw_keybinding_screen(float dt);
 };

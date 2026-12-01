@@ -1,0 +1,11 @@
+# Baseline E2E (02_triggers): 05_loadsave_toggle_delete
+
+wait_until 60 expect_game_state Lobby
+wait_until 30 walk_to 27 22
+wait_until 60 walk_to 32.5 27.5
+wait_until 30 expect_game_state LoadSaveRoom
+wait_until 10 expect_delete_mode off
+wait_until 30 walk_to 175 15
+wait_until 20 expect_delete_mode on
+wait_frames 5
+screenshot 05_loadsave_toggle_delete
