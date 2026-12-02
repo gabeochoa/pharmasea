@@ -1,6 +1,7 @@
 
 #pragma once
 
+#include <afterhours/src/plugins/json.h>
 #include <expected.hpp>
 #include <tuple>
 #include <unordered_map>
@@ -167,15 +168,15 @@ struct KeyMap {
         load_ui_keys();
     }
 
-    nlohmann::json anyinput_to_json(const AnyInput& key);
-    AnyInput json_to_anyinput(const nlohmann::json& json);
+    afterhours::Json anyinput_to_json(const AnyInput& key);
+    AnyInput json_to_anyinput(const afterhours::Json& json);
 
    public:
     // Other actions in `layer` already bound to `input` (excluding `self`).
     [[nodiscard]] static std::vector<InputName> conflicts_in(
         const LayerMapping& layer, InputName self, const AnyInput& input);
     void set_mapping(menu::State state, InputName input_name, AnyInput input);
-    nlohmann::json serializeFullMap();
+    afterhours::Json serializeFullMap();
     // Function to deserialize JSON to FullMap
-    void deserializeFullMap(const nlohmann::json& serializedMap);
+    void deserializeFullMap(const afterhours::Json& serializedMap);
 };

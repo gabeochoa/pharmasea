@@ -24,8 +24,8 @@ using tl::unexpected;
 #include <fmt/ostream.h>
 #include <fmt/xchar.h>
 
-// nlohmann json
-#include <nlohmann/json.hpp>
+// afterhours JSON (yyjson-backed)
+#include <afterhours/src/plugins/json.h>
 
 // bitsery adapters/traits
 #include "zpp_bits_include.h"

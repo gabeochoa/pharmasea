@@ -1,5 +1,6 @@
 
 #pragma once
+#include <afterhours/src/plugins/json.h>
 #include <fstream>
 #include <iostream>
 
@@ -77,15 +78,15 @@ struct Preload {
     void _load_font_from_name(const std::string& filename,
                               const std::string& lang);
     const char* get_font_for_lang(const char* lang_name);
-    void load_fonts(const nlohmann::json& data);
+    void load_fonts(const afterhours::Json& data);
 
     void load_textures(const std::function<void()>& tick);
     void load_models(const std::function<void()>& tick);
     auto load_json_config_file(
         const char* filename,
-        const std::function<void(nlohmann::json)>& processor);
+        const std::function<void(afterhours::Json)>& processor);
     void write_json_config_file(const char* filename,
-                                const nlohmann::json& data);
+                                const afterhours::Json& data);
     void load_settings_config();
     void load_drink_recipes(const std::function<void()>& tick);
     void load_sounds(const std::function<void()>& tick);

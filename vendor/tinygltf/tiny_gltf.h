@@ -1721,9 +1721,9 @@ class TinyGLTF {
 #endif  // __GNUC__
 
 #ifndef TINYGLTF_NO_INCLUDE_JSON
-#ifndef TINYGLTF_USE_RAPIDJSON
+#if !defined(TINYGLTF_USE_RAPIDJSON) && !defined(TINYGLTF_USE_YYJSON)
 #include "json.hpp"
-#else
+#elif defined(TINYGLTF_USE_RAPIDJSON)
 #ifndef TINYGLTF_NO_INCLUDE_RAPIDJSON
 #include "document.h"
 #include "prettywriter.h"
@@ -1873,8 +1873,16 @@ struct JsonDocument : public rapidjson::Document {
 
 #endif  // TINYGLTF_USE_RAPIDJSON_CRTALLOCATOR
 
+#elif defined(TINYGLTF_USE_YYJSON)
+// Pharmasea local backend: afterhours::Json is a shared handle, so the
+// GetValue call sites below copy the handle instead of binding a reference.
+using json = afterhours::Json;
+using json_iterator = json::iterator;
+using json_const_iterator = json::const_iterator;
+using json_const_array_iterator = json::const_iterator;
+using JsonDocument = json;
 #else
-using nlohmann::json;
+using json = afterhours::Json;
 using json_iterator = json::iterator;
 using json_const_iterator = json::const_iterator;
 using json_const_array_iterator = json_const_iterator;
@@ -3629,21 +3637,21 @@ bool IsEmpty(const detail::json &o) {
 #endif
 }
 
+#if defined(TINYGLTF_USE_YYJSON)
+detail::json GetValue(detail::json_iterator &it) { return it.value(); }
+#elif defined(TINYGLTF_USE_RAPIDJSON)
 const detail::json &GetValue(detail::json_const_iterator &it) {
-#ifdef TINYGLTF_USE_RAPIDJSON
   return it->value;
-#else
-  return it.value();
-#endif
 }
 
-detail::json &GetValue(detail::json_iterator &it) {
-#ifdef TINYGLTF_USE_RAPIDJSON
-  return it->value;
+detail::json &GetValue(detail::json_iterator &it) { return it->value; }
 #else
+const detail::json &GetValue(detail::json_const_iterator &it) {
   return it.value();
-#endif
 }
+
+detail::json &GetValue(detail::json_iterator &it) { return it.value(); }
+#endif
 
 std::string JsonToString(const detail::json &o, int spacing = -1) {
 #ifdef TINYGLTF_USE_RAPIDJSON
@@ -3797,7 +3805,7 @@ static bool ParseBooleanProperty(bool *ret, std::string *err,
     return false;
   }
 
-  auto &value = detail::GetValue(it);
+  auto value = detail::GetValue(it);
 
   bool isBoolean;
   bool boolValue = false;
@@ -3884,7 +3892,7 @@ static bool ParseUnsignedProperty(size_t *ret, std::string *err,
     return false;
   }
 
-  auto &value = detail::GetValue(it);
+  auto value = detail::GetValue(it);
 
   size_t uValue = 0;
   bool isUValue;
@@ -4236,7 +4244,7 @@ static bool ParseExtensionsProperty(ExtensionMap *ret, std::string *err,
     return false;
   }
 
-  auto &obj = detail::GetValue(it);
+  auto obj = detail::GetValue(it);
   if (!detail::IsObject(obj)) {
     return false;
   }
@@ -4245,7 +4253,7 @@ static bool ParseExtensionsProperty(ExtensionMap *ret, std::string *err,
       detail::ObjectBegin(obj);  // it.value().begin();
   detail::json_const_iterator extEnd = detail::ObjectEnd(obj);
   for (; extIt != extEnd; ++extIt) {
-    auto &itObj = detail::GetValue(extIt);
+    auto itObj = detail::GetValue(extIt);
     if (!detail::IsObject(itObj)) continue;
     std::string key(detail::GetKey(extIt));
     if (!ParseJsonAsValue(&extensions[key], itObj)) {
@@ -6039,7 +6047,7 @@ bool TinyGLTF::LoadFromString(Model *model, std::string *err, std::string *warn,
     detail::json_const_iterator it;
     if (detail::FindMember(v, "asset", it) &&
         detail::IsObject(detail::GetValue(it))) {
-      auto &itObj = detail::GetValue(it);
+      auto itObj = detail::GetValue(it);
       detail::json_const_iterator version_it;
       std::string versionStr;
       if (detail::FindMember(itObj, "version", version_it) &&
@@ -7713,18 +7721,19 @@ static void SerializeGltfMaterial(const Material &material, detail::json &o) {
       detail::JsonAddMember(o, "extensions", std::move(extensions));
       detail::FindMember(o, "extensions", it);
     }
-    auto &extensions = detail::GetValue(it);
+    auto extensions = detail::GetValue(it);
     if (!detail::FindMember(extensions, "MSFT_lod", it)) {
       detail::json lod;
       detail::JsonSetObject(lod);
       detail::JsonAddMember(extensions, "MSFT_lod", std::move(lod));
       detail::FindMember(extensions, "MSFT_lod", it);
     }
-    SerializeNumberArrayProperty<int>("ids", material.lods, detail::GetValue(it));
+    auto lod_value = detail::GetValue(it);
+    SerializeNumberArrayProperty<int>("ids", material.lods, lod_value);
   } else {
     detail::json_iterator ext_it;
     if (detail::FindMember(o, "extensions", ext_it)) {
-      auto &extensions = detail::GetValue(ext_it);
+      auto extensions = detail::GetValue(ext_it);
       detail::json_iterator lp_it;
       if (detail::FindMember(extensions, "MSFT_lod", lp_it)) {
         detail::Erase(extensions, lp_it);
@@ -7918,7 +7927,7 @@ static void SerializeGltfNode(const Node &node, detail::json &o) {
       detail::JsonAddMember(o, "extensions", std::move(extensions));
       detail::FindMember(o, "extensions", it);
     }
-    auto &extensions = detail::GetValue(it);
+    auto extensions = detail::GetValue(it);
     if (!detail::FindMember(extensions, "KHR_lights_punctual", it)) {
       detail::json lights_punctual;
       detail::JsonSetObject(lights_punctual);
@@ -7926,12 +7935,13 @@ static void SerializeGltfNode(const Node &node, detail::json &o) {
                             std::move(lights_punctual));
       detail::FindMember(extensions, "KHR_lights_punctual", it);
     }
-    SerializeNumberProperty("light", node.light, detail::GetValue(it));
+    auto light_value = detail::GetValue(it);
+    SerializeNumberProperty("light", node.light, light_value);
   } else {
     // node has no light ref (any longer)... so we clean up
     detail::json_iterator ext_it;
     if (detail::FindMember(o, "extensions", ext_it)) {
-      auto &extensions = detail::GetValue(ext_it);
+      auto extensions = detail::GetValue(ext_it);
       detail::json_iterator lp_it;
       if (detail::FindMember(extensions, "KHR_lights_punctual", lp_it)) {
         detail::Erase(extensions, lp_it);
@@ -7951,18 +7961,19 @@ static void SerializeGltfNode(const Node &node, detail::json &o) {
       detail::JsonAddMember(o, "extensions", std::move(extensions));
       detail::FindMember(o, "extensions", it);
     }
-    auto &extensions = detail::GetValue(it);
+    auto extensions = detail::GetValue(it);
     if (!detail::FindMember(extensions, "KHR_audio", it)) {
       detail::json audio;
       detail::JsonSetObject(audio);
       detail::JsonAddMember(extensions, "KHR_audio", std::move(audio));
       detail::FindMember(extensions, "KHR_audio", it);
     }
-    SerializeNumberProperty("emitter", node.emitter, detail::GetValue(it));
+    auto emitter_value = detail::GetValue(it);
+    SerializeNumberProperty("emitter", node.emitter, emitter_value);
   } else {
     detail::json_iterator ext_it;
     if (detail::FindMember(o, "extensions", ext_it)) {
-      auto &extensions = detail::GetValue(ext_it);
+      auto extensions = detail::GetValue(ext_it);
       detail::json_iterator lp_it;
       if (detail::FindMember(extensions, "KHR_audio", lp_it)) {
         detail::Erase(extensions, lp_it);
@@ -7982,18 +7993,19 @@ static void SerializeGltfNode(const Node &node, detail::json &o) {
       detail::JsonAddMember(o, "extensions", std::move(extensions));
       detail::FindMember(o, "extensions", it);
     }
-    auto &extensions = detail::GetValue(it);
+    auto extensions = detail::GetValue(it);
     if (!detail::FindMember(extensions, "MSFT_lod", it)) {
       detail::json lod;
       detail::JsonSetObject(lod);
       detail::JsonAddMember(extensions, "MSFT_lod", std::move(lod));
       detail::FindMember(extensions, "MSFT_lod", it);
     }
-    SerializeNumberArrayProperty<int>("ids", node.lods, detail::GetValue(it));
+    auto lod_value = detail::GetValue(it);
+    SerializeNumberArrayProperty<int>("ids", node.lods, lod_value);
   } else {
     detail::json_iterator ext_it;
     if (detail::FindMember(o, "extensions", ext_it)) {
-      auto &extensions = detail::GetValue(ext_it);
+      auto extensions = detail::GetValue(ext_it);
       detail::json_iterator lp_it;
       if (detail::FindMember(extensions, "MSFT_lod", lp_it)) {
         detail::Erase(extensions, lp_it);
@@ -8088,19 +8100,19 @@ static void SerializeGltfScene(const Scene &scene, detail::json &o) {
       detail::JsonAddMember(o, "extensions", std::move(extensions));
       detail::FindMember(o, "extensions", it);
     }
-    auto &extensions = detail::GetValue(it);
+    auto extensions = detail::GetValue(it);
     if (!detail::FindMember(extensions, "KHR_audio", it)) {
       detail::json audio;
       detail::JsonSetObject(audio);
       detail::JsonAddMember(extensions, "KHR_audio", std::move(audio));
       detail::FindMember(o, "KHR_audio", it);
     }
-    SerializeNumberArrayProperty("emitters", scene.audioEmitters,
-                                 detail::GetValue(it));
+    auto audio_value = detail::GetValue(it);
+    SerializeNumberArrayProperty("emitters", scene.audioEmitters, audio_value);
   } else {
     detail::json_iterator ext_it;
     if (detail::FindMember(o, "extensions", ext_it)) {
-      auto &extensions = detail::GetValue(ext_it);
+      auto extensions = detail::GetValue(ext_it);
       detail::json_iterator lp_it;
       if (detail::FindMember(extensions, "KHR_audio", lp_it)) {
         detail::Erase(extensions, lp_it);

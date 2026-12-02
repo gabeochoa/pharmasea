@@ -58,7 +58,7 @@ std::map<i18n, std::string> pre_translation;
 #include "translations/translation_ko_kr.h"
 
 // Store fonts configuration for on-demand loading
-static nlohmann::json cached_fonts_config;
+static afterhours::Json cached_fonts_config;
 
 namespace wfc {
 MapGenerationInformation MAP_GEN_INFO;
@@ -132,10 +132,10 @@ void Preload::_load_font_from_name(const std::string& filename,
     FontLibrary::get().load(fli, lang.c_str());
 }
 
-void Preload::load_fonts(const nlohmann::json& fonts) {
+void Preload::load_fonts(const afterhours::Json& fonts) {
     // Font loading must happen after InitWindow
 
-    const auto& font_object = fonts.get<nlohmann::json::object_t>();
+    const auto& font_object = fonts.get<afterhours::Json::object_t>();
     // Cache fonts config for on-demand loading
     cached_fonts_config = fonts;
 
@@ -231,7 +231,7 @@ void Preload::on_language_change(const char* lang_name, const char* fn) {
 }
 
 void Preload::write_json_config_file(const char* filename,
-                                     const nlohmann::json& configJSON) {
+                                     const afterhours::Json& configJSON) {
     log_info("{}", filename);
     afterhours::files::write_string_atomic(filename, configJSON.dump(4));
 }
@@ -249,7 +249,7 @@ void Preload::write_keymap() {
 
 auto Preload::load_json_config_file(
     const char* filename,
-    const std::function<void(nlohmann::json)>& processor) {
+    const std::function<void(afterhours::Json)>& processor) {
     std::tuple<const char*, const char*> configFilePath = {
         strings::settings::CONFIG, filename};
 
@@ -267,7 +267,7 @@ auto Preload::load_json_config_file(
     }
 
     try {
-        const auto configJSON = nlohmann::json::parse(
+        const auto configJSON = afterhours::Json::parse(
             ifs, nullptr /*parser_callback_t*/, true /*allow_exceptions=*/,
             true /* ignore comments */);
 
@@ -281,7 +281,7 @@ auto Preload::load_json_config_file(
 
 void Preload::load_config() {
     const auto _to_color =
-        [](const nlohmann::basic_json<>::value_type value_type) -> Color {
+        [](const afterhours::Json& value_type) -> Color {
         return Color{
             value_type[0].get<unsigned char>(),
             value_type[1].get<unsigned char>(),
@@ -290,7 +290,7 @@ void Preload::load_config() {
         };
     };
 
-    load_json_config_file("settings.json", [&](const nlohmann::json& contents) {
+    load_json_config_file("settings.json", [&](const afterhours::Json& contents) {
         LOG_LEVEL = contents.value("LOG_LEVEL", 3);
         log_trace("LOG_LEVEL read from file: {}", LOG_LEVEL);
 
@@ -304,7 +304,7 @@ void Preload::load_config() {
         const auto& theme_name = contents.value("theme", "default");
         const auto& j_themes = contents["themes"];
 
-        for (const auto& theme_obj : j_themes.get<nlohmann::json::object_t>()) {
+        for (const auto& theme_obj : j_themes.get<afterhours::Json::object_t>()) {
             std::string key = theme_obj.first;
             auto theme_data = theme_obj.second;
             ui::themes[key] = ui::UITheme(_to_color(theme_data["font"]),  //
@@ -468,7 +468,7 @@ Preload::Preload() {
             strings::settings::IMAGES, "external",
             [&](const std::string&, const std::string&) { texture_count++; });
         // textures.json entries
-        load_json_config_file("textures.json", [&](const nlohmann::json& c) {
+        load_json_config_file("textures.json", [&](const afterhours::Json& c) {
             texture_count += static_cast<int>(c["textures"].size());
         });
         total_units += texture_count;
@@ -488,7 +488,7 @@ Preload::Preload() {
     // models
     {
         int model_units = 0;
-        load_json_config_file("models.json", [&](const nlohmann::json& c) {
+        load_json_config_file("models.json", [&](const afterhours::Json& c) {
             model_units = static_cast<int>(c["models"].size());
         });
         total_units += model_units;
@@ -497,7 +497,7 @@ Preload::Preload() {
     // drink recipes
     {
         int recipe_units = 0;
-        load_json_config_file("drinks.json", [&](const nlohmann::json& c) {
+        load_json_config_file("drinks.json", [&](const afterhours::Json& c) {
             recipe_units = static_cast<int>(c["drinks"].size());
         });
         total_units += recipe_units;
@@ -567,10 +567,10 @@ void Preload::load_models(const std::function<void()>& tick) {
     };
 
     std::vector<ModelConfig> modelConfigs;
-    load_json_config_file("models.json", [&](const nlohmann::json& contents) {
-        const nlohmann::json& models = contents["models"];
+    load_json_config_file("models.json", [&](const afterhours::Json& contents) {
+        const afterhours::Json& models = contents["models"];
         modelConfigs.reserve(models.size());
-        for (const nlohmann::json& object : models) {
+        for (const afterhours::Json& object : models) {
             ModelConfig config;
             config.info.folder = object["folder"].get<std::string>();
             config.info.filename = object["filename"].get<std::string>();
@@ -666,10 +666,10 @@ void Preload::load_model_metadata_only(const std::function<void()>& tick) {
     };
 
     std::vector<ModelConfig> modelConfigs;
-    load_json_config_file("models.json", [&](const nlohmann::json& contents) {
-        const nlohmann::json& models = contents["models"];
+    load_json_config_file("models.json", [&](const afterhours::Json& contents) {
+        const afterhours::Json& models = contents["models"];
         modelConfigs.reserve(models.size());
-        for (const nlohmann::json& object : models) {
+        for (const afterhours::Json& object : models) {
             ModelConfig config;
             config.info.folder = object["folder"].get<std::string>();
             config.info.filename = object["filename"].get<std::string>();
@@ -720,7 +720,7 @@ void Preload::load_model_metadata_only(const std::function<void()>& tick) {
 }
 
 void Preload::load_drink_recipes(const std::function<void()>& tick) {
-    load_json_config_file("drinks.json", [&](const nlohmann::json& contents) {
+    load_json_config_file("drinks.json", [&](const afterhours::Json& contents) {
         auto models = contents["drinks"];
         for (auto object : models) {
             auto base_name = object["name"].get<std::string>();
@@ -811,7 +811,7 @@ void Preload::load_textures(const std::function<void()>& tick) {
         });
 
     // Load individual textures from textures.json
-    load_json_config_file("textures.json", [&](const nlohmann::json& contents) {
+    load_json_config_file("textures.json", [&](const afterhours::Json& contents) {
         auto textures = contents["textures"];
 
         for (auto object : textures) {
@@ -834,7 +834,7 @@ void Preload::load_textures(const std::function<void()>& tick) {
 
 void Preload::load_keymapping() {
     load_json_config_file(strings::settings::KEYMAP_FILE,
-                          [](const nlohmann::json& contents) {
+                          [](const afterhours::Json& contents) {
                               KeyMap::get().deserializeFullMap(contents);
                           });
 }
@@ -843,7 +843,7 @@ void Preload::load_map_generation_info() {
     using namespace wfc;
 
     load_json_config_file(
-        "map_generator_input.json", [](const nlohmann::json& contents) {
+        "map_generator_input.json", [](const afterhours::Json& contents) {
             MAP_GEN_INFO.rows = contents.value("max_rows", 3);
             MAP_GEN_INFO.cols = contents.value("max_cols", 3);
 

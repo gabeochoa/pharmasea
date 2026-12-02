@@ -18,7 +18,7 @@ _This file contains critical rules and patterns that AI agents must follow when 
 - **ECS Framework**: `afterhours` (Custom ECS)
 - **Networking**: Steam GameNetworkingSockets
 - **Serialization**: `bitsery`
-- **Utilities**: `fmt`, `magic_enum`, `tl::expected`, `nlohmann/json`
+- **Utilities**: `fmt`, `magic_enum`, `tl::expected`, `afterhours::Json` (yyjson)
 - **Build System**: `makefile` (repo root, lowercase) / Clang++
 
 ## Critical Implementation Rules

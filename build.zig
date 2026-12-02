@@ -79,7 +79,7 @@ pub fn build(b: *std.Build) void {
 
     var sources: std.ArrayList([]const u8) = .empty;
     collectCpp(b, &sources, "src", .recursive);
-    // The only vendor TU: upstream files plugin (TestRoots, save paths).
+    // Upstream files plugin TU (TestRoots, save paths); yyjson is added below as C.
     sources.append(b.allocator, "vendor/afterhours/src/plugins/files.cpp") catch @panic("OOM");
     // Walk order is filesystem order; sort so the build cache key is stable.
     std.mem.sort([]const u8, sources.items, {}, lessThan);
@@ -88,6 +88,11 @@ pub fn build(b: *std.Build) void {
         .files = sources.items,
         .flags = flags.items,
         .language = .cpp,
+    });
+    mod.addCSourceFiles(.{
+        .files = &.{"vendor/afterhours/vendor/yyjson/yyjson.c"},
+        .flags = &.{"-std=c99"},
+        .language = .c,
     });
 
     if (target.result.os.tag == .windows) {

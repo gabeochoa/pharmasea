@@ -11,9 +11,10 @@
 
 #define TINYGLTF_IMPLEMENTATION
 #define TINYGLTF_NO_INCLUDE_JSON
+#define TINYGLTF_USE_YYJSON
 #define TINYGLTF_NO_STB_IMAGE
 #define TINYGLTF_NO_STB_IMAGE_WRITE
-#include <nlohmann/json.hpp>
+#include <afterhours/src/plugins/json.h>
 
 #include "../../vendor/tinygltf/tiny_gltf.h"
 #include "../vendor_include.h"
