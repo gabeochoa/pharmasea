@@ -29,6 +29,8 @@ kanban-plugin: basic
 - [ ] lime wont go in unless i add lime juice first?
 - [ ] toilet hitbox is messed up
 - [ ] vomit hitbox is hard especially without mop
+- [ ] night lighting floor: `tests/e2e/lighting_night.png` mean luma 26.9 (dotfiles `lighting_measure.py` generic floor is 35; day frame passes at ratio 9.05). Decide the intended night readability floor (path vs verge separation) and either lift `Phase1LightingTuning` ambient/moonlight or record the accepted floor in the batch spec.
+- [ ] `resources/models/generated/drink.gltf` glass wall triangles are wound inward: invisible from front/left/right under backface culling in the `model_review.py` 6-view sheet (visible from back/top). Confirm the game renders it double-sided everywhere it is used, or fix winding in `scripts/make_generated_models.py` and regenerate.
 
 ## priority fixes (UX)
 
@@ -64,6 +66,7 @@ kanban-plugin: basic
 
 ## infra changes
 
+- [ ] 3D skills pointers: link the dotfiles real-time 3D skills (`3d-model-pipeline`, `realtime-3d-lighting`, `procedural-3d-surfaces`) from `PROJECT_RULES.md` so model/lighting work starts from the provenance, scale-figure, and stop/anchor gates.
 - [ ] BUILD PERF: Optimize magic_enum usage (accounts for 350+ seconds of template instantiation)
 - [ ] collision for player to change to cylinder
 - [ ] pressing two movement at the same time while moving camera sometimes feels weird
