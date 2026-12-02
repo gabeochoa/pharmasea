@@ -299,6 +299,7 @@
     <ClCompile Include="..\src\system\system_manager.cpp" />
     <ClCompile Include="..\src\system\ui_rendering_system.cpp" />
     <ClCompile Include="..\src\map_generation\wave_collapse.cpp" />
+    <ClCompile Include="..\vendor\afterhours\vendor\yyjson\yyjson.c" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>16.0</VCProjectVersion>

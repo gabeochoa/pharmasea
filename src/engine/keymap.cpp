@@ -196,9 +196,9 @@ void KeyMap::load_ui_keys() {
     }
 }
 
-nlohmann::json KeyMap::anyinput_to_json(const AnyInput& key) {
+afterhours::Json KeyMap::anyinput_to_json(const AnyInput& key) {
     if (std::holds_alternative<int>(key)) {
-        nlohmann::json data = {
+        afterhours::Json data = {
             //
             {"type", InputType::Keyboard},
             {"value", std::get<int>(key)}
@@ -208,7 +208,7 @@ nlohmann::json KeyMap::anyinput_to_json(const AnyInput& key) {
     }
     if (std::holds_alternative<GamepadAxisWithDir>(key)) {
         GamepadAxisWithDir gwa = std::get<GamepadAxisWithDir>(key);
-        nlohmann::json data = {
+        afterhours::Json data = {
             {"type", InputType::GamepadWithAxis},  //
             {
                 "value",
@@ -224,7 +224,7 @@ nlohmann::json KeyMap::anyinput_to_json(const AnyInput& key) {
     }
     if (std::holds_alternative<GamepadButton>(key)) {
         auto button = std::get<GamepadButton>(key);
-        nlohmann::json data = {
+        afterhours::Json data = {
             //
             {"type", InputType::Gamepad},  //
             {"value", magic_enum::enum_name<GamepadButton>(button)}
@@ -235,7 +235,7 @@ nlohmann::json KeyMap::anyinput_to_json(const AnyInput& key) {
     return {};
 }
 
-AnyInput KeyMap::json_to_anyinput(const nlohmann::json& json) {
+AnyInput KeyMap::json_to_anyinput(const afterhours::Json& json) {
     int type_as_int = json["type"].get<int>();
     InputType type = magic_enum::enum_value<InputType>(type_as_int);
 
@@ -302,12 +302,12 @@ void KeyMap::set_mapping(menu::State state, InputName input_name,
     input_list.push_back(input);
 }
 
-nlohmann::json KeyMap::serializeFullMap() {
-    nlohmann::json serializedMap;
+afterhours::Json KeyMap::serializeFullMap() {
+    afterhours::Json serializedMap;
     for (const auto& [state, layerMapping] : mapping) {
-        nlohmann::json stateJson;
+        afterhours::Json stateJson;
         for (const auto& [inputName, anyInputs] : layerMapping) {
-            nlohmann::json inputArray;
+            afterhours::Json inputArray;
             for (const AnyInput& anyInput : anyInputs) {
                 auto val = anyinput_to_json(anyInput);
                 if (val.empty()) continue;
@@ -325,7 +325,7 @@ nlohmann::json KeyMap::serializeFullMap() {
 }
 
 // Function to deserialize JSON to FullMap
-void KeyMap::deserializeFullMap(const nlohmann::json& serializedMap) {
+void KeyMap::deserializeFullMap(const afterhours::Json& serializedMap) {
     for (auto it = serializedMap.begin(); it != serializedMap.end(); ++it) {
         menu::State state =
             magic_enum::enum_cast<menu::State>(it.key()).value();

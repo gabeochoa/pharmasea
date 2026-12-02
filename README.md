@@ -33,7 +33,7 @@ libraries used:
 - backward https://github.com/bombela/backward-cpp
 - argh (for dev flags) https://github.com/adishavit/argh
 - mo for translations http://number-none.com/blow/code/mo_file/index.html
-- nlomann json for JSON reading / writing https://github.com/nlohmann/json
+- yyjson via afterhours `Json` for JSON reading / writing https://github.com/ibireme/yyjson
 - reasings (some easing functions) https://github.com/raylib-extras/reasings
 - PCG Random (faster more repreducible random) https://www.pcg-random.org/ 
 - save file and network serialization https://github.com/eyalz800/zpp_bits 
