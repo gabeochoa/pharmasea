@@ -1882,7 +1882,7 @@ using json_const_iterator = json::const_iterator;
 using json_const_array_iterator = json::const_iterator;
 using JsonDocument = json;
 #else
-using json = afterhours::Json;
+using nlohmann::json;
 using json_iterator = json::iterator;
 using json_const_iterator = json::const_iterator;
 using json_const_array_iterator = json_const_iterator;
