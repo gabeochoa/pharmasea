@@ -1287,6 +1287,43 @@ Found while auditing and onboarding `warn_once`, `crash_handler`,
   and immediately closes the tray before any option can be clicked. Workaround:
   replaced `afterhours_ui::dropdown` with an explicit overlay-layer (`render_layer = 60`)
   `imm::button` list + outside-click / `Escape` dismissal and `"Auto"` stub when empty.
+- **G-M12 (`plugins/json.h` `Json::value(key, const char*)` returns `const char*`, not `std::string`):**
+  `Json::value(std::string_view key, T&& default_value)` returns `std::decay_t<T>`.
+  Passing a string literal (e.g. `contents.value("theme", "default")` in
+  `src/preload.cpp`) deduces `const char*` and calls `at(key).get<const char*>()`,
+  returning a raw pointer into the backing `yyjson_mut_doc` instead of an owning
+  `std::string` (unlike `nlohmann::json`, which has an explicit `const char*` ->
+  `std::string` overload). Storing or returning that value after the `Json` handle
+  is destroyed dangles. Add a `std::string value(std::string_view key, const char* default_value) const`
+  overload in `plugins/json.h`.
+- **G-M13 (`plugins/animation/track.h` & `plugins/timer.h` warnings under `-Wall -Wextra -Wshadow`):**
+  Consumer builds that include `vendor/afterhours` with `-Ivendor -Wall -Wextra -Wshadow`
+  hit two upstream warnings (hard errors under `-Werror`):
+  `src/plugins/animation/track.h:219` (`Track::on_step(float step, ...)` shadows
+  member `Step step{}`) and `src/plugins/timer.h:119` (`trigger.test(delta);` ignores
+  `[[nodiscard]]` return value). Rename the parameter (e.g. `step_size`) and cast
+  `(void)trigger.test(delta);`.
+- **G-M14 (`afterhours-online` `src/online/gns_impl.h` is not thread-safe across concurrent endpoints):**
+  Inspected at `afterhours-online` `57b54f5`. `detail::gns_refcount()`,
+  `detail::gns_iface()`, `detail::gns_listen_registry()`, `detail::gns_conn_registry()`,
+  and each `GnsTransport::Impl`'s `pending` queue / peer maps have no mutex, and
+  `ISteamNetworkingSockets::RunCallbacks()` dispatches `gns_status_callback` for
+  every endpoint in the process. Pharmasea's listen-server currently runs
+  `network::Server` on a background `std::thread` (`src/network/server.cpp:69`)
+  while `network::Client` (`GnsClient`) runs on the main thread when
+  `LOCAL_ONLY == false`, so swapping `GnsTransport` in before moving the server
+  tick onto the main thread (`G-M1`/`G-M5`/`G-M11`) causes data races on init,
+  callback dispatch, and `pending`. Either guard `gns_impl.h`'s process-wide
+  lifecycle/registries and per-endpoint queues with mutexes (matching `LocalHub`),
+  or explicitly document `GnsTransport` as single-thread-only.
+- **G-M15 (`afterhours-online` `src/online/gns_impl.h:165` hardcodes `kMaxPeers = 4`):**
+  `GnsTransport::Impl::kMaxPeers` is a compile-time constant `4` with no
+  constructor parameter or `listen()` option to override it. Fine while
+  Pharmasea stays at <=4 remote players, but any game mode or lobby with >4
+  remote peers (or spectators) gets silently rejected with `kEndReasonCapacity`
+  (`DisconnectReason::Rejected`) at the transport layer before the game
+  handshake runs. Expose `max_peers` as an optional `GnsTransport` constructor
+  argument (defaulting to `4`).
 
 
 
