@@ -38,7 +38,7 @@ namespace reasings {
 // sure what its needed for) #include <magic_enum/magic_enum_format.hpp>
 
 #include <magic_enum/magic_enum_fuse.hpp>
-#include <nlohmann/json.hpp>
+#include <afterhours/src/plugins/json.h>
 
 #include "zpp_bits_include.h"
 

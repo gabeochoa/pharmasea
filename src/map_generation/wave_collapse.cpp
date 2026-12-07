@@ -9,7 +9,7 @@
 
 #include "../ah.h"
 #include "magic_enum/magic_enum.hpp"
-#include "nlohmann/json.hpp"
+#include <afterhours/src/plugins/json.h>
 
 namespace wfc {
 template<typename... Args>
@@ -32,9 +32,9 @@ void ensure_map_generation_info_loaded() {
         return;
     }
 
-    nlohmann::json contents;
+    afterhours::Json contents;
     try {
-        contents = nlohmann::json::parse(ifs, nullptr, true, true);
+        contents = afterhours::Json::parse(ifs, nullptr, true, true);
     } catch (const std::exception& e) {
         wfc_log("Failed to parse {}: {}", path, e.what());
         return;
@@ -48,14 +48,14 @@ void ensure_map_generation_info_loaded() {
         return;
     }
 
-    const nlohmann::json jpatterns = contents["patterns"];
+    const afterhours::Json jpatterns = contents["patterns"];
     MAP_GEN_INFO.patterns.clear();
     MAP_GEN_INFO.patterns.reserve(jpatterns.size());
 
     int id = 0;
-    for (const nlohmann::json& jpat : jpatterns) {
+    for (const afterhours::Json& jpat : jpatterns) {
         Connections connections;
-        for (const nlohmann::json& c : jpat["connections"]) {
+        for (const afterhours::Json& c : jpat["connections"]) {
             const std::optional<Rose> maybe =
                 magic_enum::enum_cast<Rose>(c.get<std::string>());
             if (maybe.has_value()) {

@@ -2,7 +2,7 @@
 #pragma once
 
 #include <fstream>
-#include <nlohmann/json.hpp>
+#include <afterhours/src/plugins/json.h>
 #include <string>
 #include <unordered_map>
 
@@ -127,7 +127,7 @@ struct TextureAtlasLibrary {
             }
 
             try {
-                nlohmann::json manifest = nlohmann::json::parse(ifs);
+                afterhours::Json manifest = afterhours::Json::parse(ifs);
 
                 atlas.width = manifest.value("width", 0);
                 atlas.height = manifest.value("height", 0);
