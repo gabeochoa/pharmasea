@@ -1,0 +1,7 @@
+# Baseline E2E (05_models): 01_lobby_player_model
+
+wait_until 60 expect_game_state Lobby
+wait_until 30 expect_entity Furniture >= 1
+wait_frames 5
+wait_until 5 expect_models_loaded >= 80
+screenshot 01_lobby_player_model

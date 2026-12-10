@@ -1,0 +1,7 @@
+# Baseline E2E (09_warn_once): 05_pause_overlay_render
+
+wait_until 90 expect_game_state InGame
+key ESCAPE
+wait_until 10 expect_game_state Paused
+wait_frames 15
+screenshot 05_pause_overlay_render

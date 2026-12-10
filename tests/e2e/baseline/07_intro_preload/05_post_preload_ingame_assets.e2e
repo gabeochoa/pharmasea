@@ -1,0 +1,7 @@
+# Baseline E2E (07_intro_preload): 05_post_preload_ingame_assets
+
+wait_until 60 expect_game_state Lobby
+wait_until 60 expect_game_state InGame
+wait_until 30 expect_entity Furniture >= 1
+wait_frames 5
+screenshot 05_post_preload_ingame_assets

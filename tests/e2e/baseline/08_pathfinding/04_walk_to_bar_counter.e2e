@@ -1,0 +1,10 @@
+# Baseline E2E (08_pathfinding): 04_walk_to_bar_counter
+
+wait_until 90 expect_game_state InGame
+wait_until 30 walk_to 0 4
+wait_until 20 walk_to -3 2
+wait_until 20 walk_to -6 1
+wait_until 20 walk_to -10 0
+wait_until 20 walk_to -10 -1
+wait_frames 5
+screenshot 04_walk_to_bar_counter

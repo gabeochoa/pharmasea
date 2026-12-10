@@ -1,0 +1,17 @@
+# Test: right_down/right_up held-right-mouse commands (new in afterhours
+# 3f5ff26c) are consumed by the builtin handlers, the runner reports the
+# current script, and the game stays InGame throughout. Right mouse has
+# no gameplay binding, so there is no state change to assert beyond
+# survival + command consumption.
+
+wait_until 90 expect_game_state InGame
+
+expect_script 17_right_hold
+
+right_down 640 360
+wait 1
+right_up
+
+wait_until 10 expect_game_state InGame
+
+wait 1

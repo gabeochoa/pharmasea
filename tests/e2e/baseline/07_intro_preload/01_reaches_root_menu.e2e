@@ -1,0 +1,6 @@
+# Baseline E2E (07_intro_preload): 01_reaches_root_menu
+
+stop_bypass
+wait_until 30 expect_menu_state Root
+wait_frames 5
+screenshot 01_reaches_root_menu

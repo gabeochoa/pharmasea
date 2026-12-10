@@ -1,0 +1,7 @@
+# Baseline E2E (04_world_labels): 02_planning_furniture_names
+
+wait_until 90 expect_game_state InGame
+wait_until 15 expect_phase day
+wait_frames 5
+wait_until 5 expect_world_labels >= 1
+screenshot 02_planning_furniture_names

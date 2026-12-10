@@ -1,0 +1,6 @@
+# Baseline E2E (09_warn_once): 01_root_menu_clean_render
+
+stop_bypass
+wait_until 30 expect_menu_state Root
+wait_frames 10
+screenshot 01_root_menu_clean_render

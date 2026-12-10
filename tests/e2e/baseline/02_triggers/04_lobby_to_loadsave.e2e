@@ -1,0 +1,8 @@
+# Baseline E2E (02_triggers): 04_lobby_to_loadsave
+
+wait_until 60 expect_game_state Lobby
+wait_until 30 walk_to 27 22
+wait_until 60 walk_to 32.5 27.5
+wait_until 30 expect_game_state LoadSaveRoom
+wait_frames 5
+screenshot 04_lobby_to_loadsave

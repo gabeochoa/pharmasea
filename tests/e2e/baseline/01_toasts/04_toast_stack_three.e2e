@@ -1,0 +1,9 @@
+# Baseline E2E (01_toasts): 04_toast_stack_three
+
+wait_until 60 expect_game_state Lobby
+push_toast info First info toast
+push_toast warning Second warn toast
+push_toast error Third error toast
+wait_frames 5
+wait_until 5 expect_toasts_drawn == 3
+screenshot 04_toast_stack_three

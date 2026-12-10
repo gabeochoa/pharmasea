@@ -1,38 +1,38 @@
 
 #pragma once
 
+#include "../engine/input_utilities.h"
 #include "../engine/layer.h"
 #include "../external_include.h"
 #include "raylib.h"
 //
 #include "../engine.h"
-#include "../engine/ui/ui.h"
+#include "../engine/svg_renderer.h"
+#include "../engine/ui/afterhours_ui.h"
+#include "../engine/ui/theme.h"
 
 struct AboutLayer : public Layer {
-    std::shared_ptr<ui::UIContext> ui_context;
+    SVGRenderer svg;
 
     AboutLayer()
-        : Layer(strings::menu::ABOUT),
-          ui_context(std::make_shared<ui::UIContext>()) {}
+        : Layer(strings::menu::ABOUT), svg(SVGRenderer("about_screen")) {}
     virtual ~AboutLayer() {}
 
-    bool onKeyPressed(KeyPressedEvent& event) override {
-        if (MenuState::get().is_not(menu::State::About)) return false;
-        if (event.keycode == raylib::KEY_ESCAPE) {
-            MenuState::get().go_back();
-            return true;
-        }
-        return ui_context->process_keyevent(event);
-    }
+    void handleInput() {
+        if (MenuState::get().is_not(menu::State::About)) return;
 
-    bool onGamepadButtonPressed(GamepadButtonPressedEvent& event) override {
-        if (MenuState::get().is_not(menu::State::About)) return false;
-        if (KeyMap::get_button(menu::State::UI, InputName::MenuBack) ==
-            event.button) {
+        // Polling-based back navigation (replaces
+        // onKeyPressed/onGamepadButtonPressed handlers)
+        if (afterhours::input::is_key_pressed(raylib::KEY_ESCAPE)) {
             MenuState::get().go_back();
-            return true;
+            return;
         }
-        return ui_context->process_gamepad_button_event(event);
+        if (afterhours::input_ext::is_any_button_just_pressed(
+                KeyMap::get_valid_inputs(menu::State::UI,
+                                         InputName::MenuBack))) {
+            MenuState::get().go_back();
+            return;
+        }
     }
 
     virtual void onUpdate(float) override {
@@ -42,27 +42,28 @@ struct AboutLayer : public Layer {
         // Does pause not support this ^^ solution?
         if (MenuState::get().is_not(menu::State::About)) return;
         raylib::SetExitKey(raylib::KEY_NULL);
+
+        handleInput();
     }
 
     virtual void onDraw(float dt) override {
         if (MenuState::get().is_not(menu::State::About)) return;
         raylib::SetExitKey(raylib::KEY_NULL);
         ext::clear_background(ui::UI_THEME.background);
-        using namespace ui;
-        begin(ui_context, dt);
 
-        auto window = Rectangle{0, 0, WIN_WF(), WIN_HF()};
-        window = rect::lpad(window, 20);
-        auto [info, back] = rect::hsplit<2>(window);
-        back = rect::rpad(back, 50);
-        back = rect::bpad(back, 25);
+        svg.draw_background();
 
-        text(Widget{info}, TranslatableString(strings::ABOUT_INFO));
-        if (button(Widget{back},
-                   TranslatableString(strings::i18n::BACK_BUTTON))) {
-            MenuState::get().go_back();
-        }
+        afterhours_ui::run_screen(
+            dt, [&](afterhours::Entity& root, afterhours_ui::Context& ctx) {
+                afterhours_ui::svg_text(ctx, root, 1, svg.rect("AboutText"),
+                                        strings::ABOUT_INFO, 30.f);
 
-        end();
+                if (afterhours_ui::svg_button(
+                        ctx, root, 2, svg.rect("BackButton"),
+                        translation_lookup(
+                            TranslatableString(strings::i18n::BACK_BUTTON)))) {
+                    MenuState::get().go_back();
+                }
+            });
     }
 };

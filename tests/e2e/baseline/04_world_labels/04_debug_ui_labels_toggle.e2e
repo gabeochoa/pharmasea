@@ -1,0 +1,8 @@
+# Baseline E2E (04_world_labels): 04_debug_ui_labels_toggle
+
+wait_until 90 expect_game_state InGame
+key BACKSLASH
+wait_until 10 expect_debug true
+wait_frames 5
+wait_until 5 expect_world_labels >= 1
+screenshot 04_debug_ui_labels_toggle

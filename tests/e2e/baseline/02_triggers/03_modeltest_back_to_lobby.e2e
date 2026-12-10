@@ -1,0 +1,9 @@
+# Baseline E2E (02_triggers): 03_modeltest_back_to_lobby
+
+wait_until 60 expect_game_state Lobby
+wait_until 30 walk_to 32 22
+wait_until 60 expect_game_state ModelTest
+wait_until 30 walk_to 110 -25
+wait_until 60 expect_game_state Lobby
+wait_frames 5
+screenshot 03_modeltest_back_to_lobby

@@ -1,0 +1,9 @@
+# Baseline E2E (04_world_labels): 03_modeltest_exhibit_labels
+
+wait_until 60 expect_game_state Lobby
+wait_until 30 walk_to 32 22
+wait_until 60 expect_game_state ModelTest
+wait_until 10 expect_modeltest == 64
+wait_frames 5
+wait_until 5 expect_world_labels >= 1
+screenshot 03_modeltest_exhibit_labels

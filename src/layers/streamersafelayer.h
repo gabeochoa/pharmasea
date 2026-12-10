@@ -6,6 +6,8 @@
 #include "../engine/settings.h"
 #include "../preload.h"
 
+#include "afterhours/src/drawing_helpers.h"
+
 struct StreamerSafeLayer : public Layer {
     int streamer_box_size;
     int streamer_box_padd;
@@ -28,11 +30,14 @@ struct StreamerSafeLayer : public Layer {
             int y_pos = WIN_H() - streamer_box_size - streamer_box_padd;
             float FS = 20.f;
 
-            DrawRectangleRoundedLines(
+            // AH-01: 0.25f roundness as a pixel radius (fraction of
+            // half the short side -> box/8), 1px outline as before.
+            afterhours::draw_rectangle_rounded_lines_px(
                 Rectangle{(float) x_pos, (float) y_pos,
-                          (float) streamer_box_size, (float) streamer_box_size},
-                0.25f /* roundness */, (int) (FS / 4.f) /* segments */,
-                (FS / 4.f) /* lineThick */, BLACK);
+                          (float) streamer_box_size,
+                          (float) streamer_box_size},
+                (float) streamer_box_size / 8.f, 1.f, BLACK,
+                (int) (FS / 4.f) /* segments */);
 
             DrawTextEx(
                 Preload::get().font,

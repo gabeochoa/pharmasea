@@ -1,0 +1,20 @@
+# Test: ESC pauses and resumes via both ESC and clicking Continue with mouse.
+# Runs after bypass reaches InGame.
+
+wait_until 90 expect_game_state InGame
+
+key ESCAPE
+wait_until 10 expect_game_state Paused
+
+key ESCAPE
+wait_until 10 expect_game_state InGame
+
+# Pause again and click Continue with the mouse
+key ESCAPE
+wait_until 10 expect_game_state Paused
+wait_frames 5
+screenshot ui_pause_afterhours
+click 150 270
+wait_until 10 expect_game_state InGame
+
+wait 1

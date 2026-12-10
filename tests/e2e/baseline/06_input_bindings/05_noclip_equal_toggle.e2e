@@ -1,0 +1,10 @@
+# Baseline E2E (06_input_bindings): 05_noclip_equal_toggle
+
+wait_until 60 expect_game_state Lobby
+wait_until 30 walk_to 32 22
+wait_until 60 expect_game_state ModelTest
+key EQUAL
+wait_frames 3
+wait_until 20 walk_to 111 -39.5
+wait_frames 5
+screenshot 05_noclip_equal_toggle
